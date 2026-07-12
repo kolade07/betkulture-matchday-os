@@ -72,6 +72,8 @@ export type MatchRecord = {
   editedArticle?: EditedArticle;
   matchId: string;
   matchIntelligenceSnapshot?: MatchIntelligenceSnapshot;
+  liveDataBundles?: LiveDataBundle[];
+  aiIntelligenceBriefs?: AIIntelligenceBrief[];
   onlineResearchSnapshot?: OnlineResearchSnapshot;
   outputFingerprints?: OutputFingerprint[];
   previewMatchId?: string;
@@ -385,16 +387,22 @@ export type SourceMap = {
   articleBriefUsed: boolean;
   articleDraftUsed?: boolean;
   articleSourceObjectUsed: boolean;
+  aiIntelligenceBriefId?: string;
+  aiIntelligenceBriefUsed?: boolean;
   contextFilesUsed?: string[];
   confidence: "low" | "medium" | "high";
   confidenceScore?: number;
   generatedAt?: string;
   internalLinksUsed?: string[];
+  liveDataBundleId?: string;
+  liveResearchUsed?: boolean;
   liveSourcesUsed: string[];
   matchEnrichmentUsed: boolean;
   matchId?: string;
   matchIntelligenceSnapshotUsed?: boolean;
   matchRecordUsed: boolean;
+  manualOverrides?: ManualOverride[];
+  missingFacts?: string[];
   missingContextFiles?: string[];
   missingSources: string[];
   negativeExamplesUsed?: string[];
@@ -408,9 +416,118 @@ export type SourceMap = {
   selectedContentAngleUsed?: boolean;
   shepherdInterpretationUsed: boolean;
   sourceFactIdsUsed?: string[];
+  sourceFreshnessStatus?: LiveSource["freshnessStatus"] | "mixed";
+  sourceConflicts?: LiveDataConflict[];
   sourceUrlsUsed?: string[];
   variationGuardStatus?: "pass" | "revise" | "block";
   workflowStage?: string;
+};
+
+export type ResearchPurpose =
+  | "match_intake"
+  | "match_enrichment"
+  | "shepherd_interpretation"
+  | "btg_brief"
+  | "btg_draft"
+  | "atg_review"
+  | "social_asset"
+  | "qa_review"
+  | "publishing"
+  | "report";
+
+export type LiveSource = {
+  credibilityStatus: "high" | "medium" | "low" | "unknown";
+  freshnessStatus: "fresh" | "acceptable" | "stale" | "unknown";
+  notes: string;
+  publishedAt?: string;
+  publisher: string;
+  retrievedAt: string;
+  sourceId: string;
+  sourceType: "official" | "data_provider" | "news" | "internal" | "user_provided";
+  title: string;
+  url: string;
+  usedFor: string[];
+};
+
+export type LiveDataConflict = {
+  field: string;
+  liveSourceValue: string;
+  matchRecordValue: string;
+  recommendedAction: "use_live_source" | "keep_match_record" | "mark_for_review";
+};
+
+export type LiveDataBundle = {
+  bundleId: string;
+  competition: string;
+  confidence: number;
+  conflicts: LiveDataConflict[];
+  createdAt: string;
+  fixture: string;
+  liveData: {
+    currentForm: string[];
+    extraTime: boolean;
+    finalScore: string;
+    goalscorers: string[];
+    injuries: string[];
+    kickoffTime: string;
+    matchEvents: string[];
+    matchStatus: string;
+    officialSquads: string[];
+    penalties: boolean;
+    suspensions: string[];
+    teamNews: string[];
+    venue: string;
+  };
+  matchId: string;
+  missingFacts: string[];
+  providerStatuses: Array<{ provider: string; status: "available" | "missing_key" | "failed"; note: string }>;
+  researchPurpose: ResearchPurpose;
+  round: string;
+  sourceChecksNeeded: string[];
+  sources: LiveSource[];
+};
+
+export type AIIntelligenceBrief = {
+  aiProvider: "openai" | "deterministic";
+  briefId: string;
+  confidence: number;
+  confirmedFacts: string[];
+  createdAt: string;
+  editorialAngles: string[];
+  fixture: string;
+  localisationNotes: string[];
+  matchId: string;
+  recommendedOutputDirection: string;
+  responsibleLanguageNotes: string[];
+  shepherdAngles: string[];
+  sourceChecksStillNeeded: string[];
+  sourceConflicts: LiveDataConflict[];
+  teamNewsImplications: string[];
+  uncertainFacts: string[];
+  whatToAvoid: string[];
+  workflowStage: ResearchPurpose;
+};
+
+export type ResearchCacheEntry = {
+  cacheId: string;
+  confidence: number;
+  expiresAt: string;
+  matchId: string;
+  provider: string;
+  query: string;
+  researchPurpose: ResearchPurpose;
+  result: LiveDataBundle;
+  retrievedAt: string;
+  sourceIds: string[];
+};
+
+export type ManualOverride = {
+  field: string;
+  liveValue: string;
+  manualValue: string;
+  overriddenAt: string;
+  overriddenBy: string;
+  reason: string;
 };
 
 export type SourceFact = {
@@ -1716,6 +1833,11 @@ export function sendAssetsToPublishingQueue(assetIds: string[]) {
   const updatedRecords = records.map((record) => {
     const selected = (record.socialAssets ?? []).filter((asset) =>
       assetIds.includes(asset.assetId) &&
+      Boolean(asset.sourceMap?.liveResearchUsed) &&
+      Boolean(asset.sourceMap?.aiIntelligenceBriefUsed) &&
+      asset.sourceMap?.sourceFreshnessStatus !== "stale" &&
+      !(asset.sourceMap?.sourceConflicts?.length) &&
+      asset.qualityGate?.canPublish !== false &&
       asset.qualityGate?.status !== "block" &&
       asset.sourceMap &&
       asset.sourceMap.variationGuardStatus !== "block",
@@ -1779,16 +1901,22 @@ export function generateMatchReport(matchId: string) {
     matchIntelligenceApproved: Boolean(record.matchIntelligenceSnapshot),
     matchFoldersCreated: record.assetFolder ? 1 : 0,
     matchId,
-    missingSourceChecks: record.matchIntelligenceSnapshot?.factualGaps ?? record.onlineResearchSnapshot?.missingFacts ?? [],
+    missingSourceChecks: Array.from(new Set([
+      ...(record.matchIntelligenceSnapshot?.factualGaps ?? record.onlineResearchSnapshot?.missingFacts ?? []),
+      ...(record.liveDataBundles?.flatMap((bundle) => bundle.missingFacts) ?? []),
+      ...sourceMaps.flatMap((sourceMap) => sourceMap?.missingFacts ?? []),
+    ])),
     notes: [
       record.aiEnrichment.operatorProofNote,
       record.onlineResearchSnapshot ? "Online/source research snapshot completed." : "Online/source research snapshot missing.",
+      record.liveDataBundles?.length ? `${record.liveDataBundles.length} live source bundle(s) stored.` : "Live source bundle missing.",
+      record.aiIntelligenceBriefs?.length ? `${record.aiIntelligenceBriefs.length} AI intelligence brief(s) stored.` : "AI intelligence brief missing.",
       record.matchIntelligenceSnapshot ? `Intelligence score: ${Math.round(record.matchIntelligenceSnapshot.intelligenceScore)}` : "Match intelligence snapshot missing.",
       record.selectedContentAngle ? `Selected angle: ${record.selectedContentAngle.primaryAngle.title}` : "Selected content angle missing.",
       `${record.outputFingerprints?.length ?? 0} output fingerprints stored.`,
       "Production metrics only. No engagement, ROI, profit, or conversion tracking.",
     ],
-    onlineResearchCompleted: Boolean(record.onlineResearchSnapshot),
+    onlineResearchCompleted: Boolean(record.onlineResearchSnapshot || record.liveDataBundles?.length),
     outputFingerprintsStored: record.outputFingerprints?.length ?? 0,
     publishingStatus: publishingItems[0]?.status ?? "not_queued",
     qaStatus: assets.some((asset) => asset.qaStatus === "needs_revision") ? "needs_revision" : "production_review",

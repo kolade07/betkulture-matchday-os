@@ -3,8 +3,10 @@ import {
   runResponsibleLanguageCheck,
   runSeoArticleChecks,
   runSocialAssetQualityPipeline,
+  type AIIntelligenceBrief,
   type ArticleDraft,
   type ArticleSourceObject,
+  type LiveDataBundle,
   type MatchRecord,
   type QualityGateResult,
   type SourceMap,
@@ -15,6 +17,7 @@ import { scanContent } from "@/lib/guardrails";
 import { variationGuardService } from "@/lib/services/variationGuardService";
 import { sourceGroundingService } from "@/lib/services/sourceGroundingService";
 import { factualGapService } from "@/lib/services/factualGapService";
+import { sourceValidationService } from "@/lib/services/sourceValidationService";
 
 function checkAgainstNegativeExamples(text: string) {
   const patterns = [/sure win/i, /banker/i, /guaranteed profit/i, /stake everything/i, /cannot lose/i, /must-win/i];
@@ -50,6 +53,28 @@ function runPlatformFormatCheck(asset: SocialAsset) {
     asset.contentType === "video_script" ? Boolean(asset.script) :
     asset.body.trim().length > 24;
   return { expected, status: expected ? "pass" : "warning" as const };
+}
+
+function checkLiveDataGrounding(sourceMap: SourceMap, liveDataBundle?: LiveDataBundle): QualityGateResult {
+  const freshness = liveDataBundle ? sourceValidationService.summarizeFreshness(liveDataBundle.sources) : sourceMap.sourceFreshnessStatus;
+  const issues = [
+    !sourceMap.liveResearchUsed ? "Live research was not used." : "",
+    !sourceMap.aiIntelligenceBriefUsed ? "AI intelligence brief was not used." : "",
+    !sourceMap.liveDataBundleId ? "LiveDataBundle ID is missing." : "",
+    freshness === "stale" ? "Critical source freshness is stale." : "",
+    freshness === "unknown" ? "Source freshness is unknown." : "",
+    ...(liveDataBundle?.sourceChecksNeeded.map((item) => `Source check needed: ${item}`) ?? []),
+    ...(liveDataBundle?.conflicts.map((conflict) => `Source conflict: ${conflict.field}`) ?? sourceMap.sourceConflicts?.map((conflict) => `Source conflict: ${conflict.field}`) ?? []),
+  ].filter(Boolean);
+  const score = Math.max(0, 100 - issues.length * 14 - (freshness === "stale" ? 30 : 0));
+
+  return {
+    issues,
+    passed: issues.length === 0 || (freshness !== "stale" && !issues.some((issue) => /conflict|Live research was not used/i.test(issue))),
+    score,
+    shouldRegenerate: freshness === "stale" || issues.some((issue) => /Live research was not used|LiveDataBundle ID|Source conflict/i.test(issue)),
+    suggestedFixes: issues.map((issue) => `Resolve live grounding issue: ${issue}`),
+  };
 }
 
 function checkSourceGrounding(sourceMap: SourceMap): QualityGateResult {
@@ -177,6 +202,9 @@ export const qualityGateService = {
   checkSourceGrounding(sourceMap: SourceMap): QualityGateResult {
     return checkSourceGrounding(sourceMap);
   },
+  checkLiveDataGrounding(sourceMap: SourceMap, liveDataBundle?: LiveDataBundle) {
+    return checkLiveDataGrounding(sourceMap, liveDataBundle);
+  },
   gradeOutputWithRubric(text: string, sourceMap: SourceMap, matchRecord?: MatchRecord): QualityGateResult {
     const result = gradeOutputWithRubric(text, sourceMap, matchRecord);
     const dummy = checkNoDummyText(text, matchRecord);
@@ -187,6 +215,52 @@ export const qualityGateService = {
       passed: result.passed && dummy.passed,
       shouldRegenerate: result.shouldRegenerate || !dummy.passed,
       suggestedFixes: [...result.suggestedFixes, ...dummy.issues.map((issue) => `Fix: ${issue}`)],
+    };
+  },
+  runLiveQualityGate({
+    aiIntelligenceBrief,
+    liveDataBundle,
+    matchRecord,
+    sourceMap,
+    text,
+  }: {
+    aiIntelligenceBrief?: AIIntelligenceBrief;
+    liveDataBundle?: LiveDataBundle;
+    matchRecord?: MatchRecord;
+    sourceMap: SourceMap;
+    text: string;
+  }): QualityGateResult {
+    const rubric = gradeOutputWithRubric(text, sourceMap, matchRecord);
+    const liveGrounding = checkLiveDataGrounding(sourceMap, liveDataBundle);
+    const intelligenceIssues = [
+      aiIntelligenceBrief?.whatToAvoid.some((avoid) => text.toLowerCase().includes(avoid.toLowerCase())) ? "Output may include an explicitly avoided claim." : "",
+      ...(aiIntelligenceBrief?.sourceChecksStillNeeded.map((item) => `Source check still needed: ${item}`) ?? []),
+    ].filter(Boolean);
+    const issues = [...rubric.issues, ...liveGrounding.issues, ...intelligenceIssues];
+    const status = issues.some((issue) => /stale|conflict|blocked phrase|pressure cta|Live research was not used/i.test(issue))
+      ? "block"
+      : issues.length
+        ? "revise"
+        : "pass";
+    const score = Math.max(0, Math.min(rubric.score, liveGrounding.score) - intelligenceIssues.length * 8);
+
+    return {
+      canPublish: status === "pass" && Boolean(sourceMap.liveResearchUsed && sourceMap.aiIntelligenceBriefUsed),
+      canSave: status !== "block",
+      canSendToQA: status !== "block",
+      checks: {
+        ...rubric.checks,
+        aiIntelligenceBrief,
+        liveDataGrounding: liveGrounding,
+        sourceFreshness: liveDataBundle ? sourceValidationService.summarizeFreshness(liveDataBundle.sources) : sourceMap.sourceFreshnessStatus,
+      },
+      issues,
+      passed: status === "pass",
+      score,
+      severity: status === "block" ? 1 : status === "revise" ? 2 : 0,
+      shouldRegenerate: status === "block" || rubric.shouldRegenerate || liveGrounding.shouldRegenerate,
+      status,
+      suggestedFixes: issues.map((issue) => `Fix: ${issue}`),
     };
   },
   checkBriefCompleteness(brief: { primaryKeyword?: string; sectionInstructions?: unknown[]; shepherdSummary?: string; internalLinkTargets?: unknown[] }) {

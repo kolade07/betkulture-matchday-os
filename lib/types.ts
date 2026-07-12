@@ -29,6 +29,10 @@ export type SourceCheck = {
   status: "pending" | "confirmed" | "not_required";
 };
 
+export type WorkflowSourceMap = import("@/lib/masterWorkflow").SourceMap;
+export type WorkflowLiveDataBundle = import("@/lib/masterWorkflow").LiveDataBundle;
+export type WorkflowAIIntelligenceBrief = import("@/lib/masterWorkflow").AIIntelligenceBrief;
+
 export type Match = {
   id: string;
   matchCode?: string;
@@ -48,6 +52,9 @@ export type Match = {
   keyNarrative?: string;
   internalLinks?: string[];
   sourceChecks?: SourceCheck[];
+  liveDataBundles?: WorkflowLiveDataBundle[];
+  aiIntelligenceBriefs?: WorkflowAIIntelligenceBrief[];
+  sourceMap?: WorkflowSourceMap;
   operatorProofNote?: string;
   responsibleWording: string;
   workflowStep?: WorkflowStepId;
@@ -103,8 +110,13 @@ export type Article = {
   internalLinks: string[];
   seoBasicsComplete: boolean;
   guardrails: GuardrailCheck[];
+  liveDataBundles?: WorkflowLiveDataBundle[];
+  aiIntelligenceBriefs?: WorkflowAIIntelligenceBrief[];
+  sourceMap?: WorkflowSourceMap;
   status: ArticleStatus;
   responsibleWording: string;
+  liveResearchUsed?: boolean;
+  aiIntelligenceBriefUsed?: boolean;
   workflowStep?: WorkflowStepId;
   createdAt: string;
   updatedAt: string;
@@ -178,6 +190,7 @@ export type PublishingItem = {
   scheduledAt?: string;
   qaApprovedBy: string;
   responsibleWording: string;
+  sourceMap?: WorkflowSourceMap;
   workflowStep?: WorkflowStepId;
 };
 

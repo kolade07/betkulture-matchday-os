@@ -2,6 +2,7 @@
 
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState, PageSkeleton } from "@/components/shared/LoadingStates";
+import { LiveResearchPanel } from "@/components/shared/LiveResearchPanel";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { useMatchRecord } from "@/hooks/useWorkflowIntelligence";
 import { getWorkflowRoute } from "@/lib/workflowNavigation";
@@ -100,6 +101,13 @@ export function MatchRecordWorkflow({ matchId }: { matchId: string }) {
         </div>
 
         <aside className="space-y-5">
+          <LiveResearchPanel
+            autoRun
+            matchRecord={match}
+            purpose="report"
+            title="Live Source Checks"
+          />
+
           <section className="bk-panel rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
             <h3 className="text-base font-semibold text-stone-950">Workflow Intelligence</h3>
             <p className="mt-2 text-sm text-stone-600">Readiness score: {workflowState?.readinessScore ?? 0}/100</p>

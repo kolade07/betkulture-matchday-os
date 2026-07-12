@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import type { ArticleBrief, ArticleSourceObject, MatchRecord, SocialAsset, ShepherdInterpretationRecord } from "@/lib/masterWorkflow";
+import { aiIntelligenceService } from "@/lib/services/aiIntelligenceService";
 import { atomisationService } from "@/lib/services/atomisationService";
+import { contextRetrievalService } from "@/lib/services/contextRetrievalService";
+import { liveResearchService } from "@/lib/services/liveResearchService";
+import { qualityGateService } from "@/lib/services/qualityGateService";
+import { sourceMapService } from "@/lib/services/sourceMapService";
 
 export async function POST(request: Request) {
   try {
@@ -22,17 +27,55 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "ArticleSourceObject is required. Save or import an article before generating social assets." }, { status: 400 });
     }
 
-    return NextResponse.json({
-      result: atomisationService.runPlatformAtomisationEngine({
+    const platform = payload.platform ?? "X";
+    const contentType = payload.contentType ?? "thread";
+    const liveDataBundle = await liveResearchService.runLiveResearch(payload.matchRecord, "social_asset", { forceRefresh: true });
+    const contextBundle = contextRetrievalService.loadQualitySamplesForStage("social_atomiser", "social_atomiser", platform);
+    const aiIntelligenceBrief = await aiIntelligenceService.generateIntelligenceBrief({
+      contextBundle,
+      liveDataBundle,
+      matchRecord: payload.matchRecord,
+      workflowStage: "social_asset",
+    });
+    const assets = atomisationService.runPlatformAtomisationEngine({
         articleBrief: payload.articleBrief ?? payload.matchRecord.articleBrief,
         articleSourceObject,
-        contentType: payload.contentType ?? "thread",
+        contentType,
         matchRecord: payload.matchRecord,
-        platform: payload.platform ?? "X",
+        platform,
         shepherdInterpretation: payload.shepherdInterpretation ?? payload.matchRecord.shepherdData,
         tone: payload.tone ?? "clear, football-native, responsible",
         versionCount: payload.versionCount ?? 3,
-      }),
+      }).map((asset) => {
+        const sourceMap = sourceMapService.createSourceMap({
+          aiIntelligenceBrief,
+          articleBrief: payload.articleBrief ?? payload.matchRecord?.articleBrief,
+          articleSourceObject,
+          contextBundle,
+          liveDataBundle,
+          matchRecord: payload.matchRecord as MatchRecord,
+          outputId: asset.assetId,
+          outputType: "social_asset",
+          platform,
+          workflowStage: "social_asset",
+        });
+        return {
+          ...asset,
+          qualityGate: qualityGateService.runLiveQualityGate({
+            aiIntelligenceBrief,
+            liveDataBundle,
+            matchRecord: payload.matchRecord as MatchRecord,
+            sourceMap,
+            text: asset.body,
+          }),
+          sourceMap,
+        };
+      });
+
+    return NextResponse.json({
+      aiIntelligenceBrief,
+      liveDataBundle,
+      result: assets,
     });
   } catch (caught) {
     return NextResponse.json({ error: caught instanceof Error ? caught.message : "Article atomisation failed." }, { status: 500 });

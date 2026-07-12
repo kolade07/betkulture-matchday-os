@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { AppDialog } from "@/components/shared/AppDialog";
 import { ErrorState, PageSkeleton, TableSkeleton } from "@/components/shared/LoadingStates";
 import { AppIcon } from "@/components/icons/AppIcon";
+import { LiveResearchPanel } from "@/components/shared/LiveResearchPanel";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { useActionMenu } from "@/hooks/useActionMenu";
 import { useAutomationAction } from "@/hooks/useAutomationAction";
@@ -1784,6 +1785,12 @@ export function AssetLibraryWorkflow({ matchId }: { matchId?: string }) {
           </div>
 
           <aside className="space-y-5">
+            <LiveResearchPanel
+              autoRun
+              matchRecord={record}
+              purpose="report"
+              title="Live Sources Used"
+            />
             <section className="bk-panel rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
               <h3 className="text-base font-semibold text-stone-950">Next Recommended Action</h3>
               <a className="mt-3 inline-flex text-sm font-bold text-orange-700" href={workflowState?.nextBestRoute ?? getWorkflowRoute(record.matchId, "matchRecord")}>

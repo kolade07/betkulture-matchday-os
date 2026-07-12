@@ -152,6 +152,7 @@ export function MatchIntakeForm({ initialMatchId }: MatchIntakeFormProps) {
   const [attemptedGenerate, setAttemptedGenerate] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [saveNotice, setSaveNotice] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
   const [savedId, setSavedId] = useState<string>();
   const generationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -266,7 +267,40 @@ export function MatchIntakeForm({ initialMatchId }: MatchIntakeFormProps) {
     }, 650);
   }
 
-  function handleSaveAndContinue() {
+  async function attachLiveResearch(record: MatchRecord) {
+    try {
+      const response = await fetch("/api/research/match", {
+        body: JSON.stringify({
+          forceRefresh: true,
+          matchRecord: record,
+          researchPurpose: "match_intake",
+        }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      });
+      const body = await response.json();
+      if (!response.ok) return record;
+      return {
+        ...record,
+        aiIntelligenceBriefs: body.aiIntelligenceBrief ? [
+          body.aiIntelligenceBrief,
+          ...(record.aiIntelligenceBriefs ?? []),
+        ].slice(0, 12) : record.aiIntelligenceBriefs,
+        aiEnrichment: {
+          ...record.aiEnrichment,
+          sourceMap: body.sourceMap ?? record.aiEnrichment.sourceMap,
+        },
+        liveDataBundles: body.liveDataBundle ? [
+          body.liveDataBundle,
+          ...(record.liveDataBundles ?? []),
+        ].slice(0, 12) : record.liveDataBundles,
+      } satisfies MatchRecord;
+    } catch {
+      return record;
+    }
+  }
+
+  async function handleSaveAndContinue() {
     if (isGenerating) {
       setSaveNotice("Generation is still running. The review details will unlock in a moment.");
       return;
@@ -277,21 +311,35 @@ export function MatchIntakeForm({ initialMatchId }: MatchIntakeFormProps) {
       return;
     }
 
+    setIsSaving(true);
+    setSaveNotice("Running source checks before opening Shepherd...");
+
     if (initialMatchId) {
-      const updated = updateMatchById(initialMatchId, {
+      const existing = getMatchById(initialMatchId);
+      const draftRecord = existing ? {
+        ...existing,
+        aiEnrichment,
+        status: "intake_saved",
+        userInput: generatedInput,
+        updatedAt: new Date().toISOString(),
+      } satisfies MatchRecord : undefined;
+      const nextRecord = draftRecord ? await attachLiveResearch(draftRecord) : undefined;
+      const updated = updateMatchById(initialMatchId, nextRecord ?? {
         aiEnrichment,
         status: "intake_saved",
         userInput: generatedInput,
       });
       const nextId = updated?.matchId ?? initialMatchId;
       setSavedId(nextId);
+      setIsSaving(false);
       router.push(`/shepherd-interpretation/${encodeURIComponent(nextId)}`);
       return;
     }
 
-    const record = createInitialMatchRecord(generatedInput, aiEnrichment);
+    const record = await attachLiveResearch(createInitialMatchRecord(generatedInput, aiEnrichment));
     saveMatchRecord(record);
     setSavedId(record.matchId);
+    setIsSaving(false);
     router.push(`/shepherd-interpretation/${encodeURIComponent(record.matchId)}`);
   }
 
@@ -614,9 +662,9 @@ export function MatchIntakeForm({ initialMatchId }: MatchIntakeFormProps) {
         {saveNotice ? <p className="mt-4 text-right text-sm font-semibold text-orange-700">{saveNotice}</p> : null}
         <CardActionFooter align="right">
           <PrimaryWorkflowButton
-            disabled={isGenerating || !generatedInput || !aiEnrichment}
-            isLoading={isGenerating}
-            label={isGenerating ? "Preparing..." : "Save & Continue"}
+            disabled={isGenerating || isSaving || !generatedInput || !aiEnrichment}
+            isLoading={isGenerating || isSaving}
+            label={isSaving ? "Checking sources..." : isGenerating ? "Preparing..." : "Save & Continue"}
             onClick={handleSaveAndContinue}
           />
         </CardActionFooter>
