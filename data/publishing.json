@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pub-mex-eng",
+    "matchId": "match-mex-eng-2026",
+    "articleId": "article-mex-eng-preview",
+    "assetIds": ["asset-mex-eng-thread"],
+    "channel": "Blog",
+    "status": "queued",
+    "publishAt": "2026-06-12T12:00:00Z",
+    "qaApprovedBy": "QA desk",
+    "responsibleWording": "18+ only. No guarantees. Published content must include risk education.",
+    "workflowStep": "publishing"
+  },
+  {
+    "id": "pub-bra-nor",
+    "matchId": "match-bra-nor-2026",
+    "articleId": "article-bra-nor-preview",
+    "assetIds": ["asset-bra-nor-carousel"],
+    "channel": "Instagram",
+    "status": "scheduled",
+    "publishAt": "2026-06-14T10:00:00Z",
+    "qaApprovedBy": "QA desk",
+    "responsibleWording": "18+ only. No guarantees. Public posts must keep risk visible.",
+    "workflowStep": "assets"
+  },
+  {
+    "id": "pub-can-mar",
+    "matchId": "match-can-mar-2026",
+    "articleId": "article-can-mar-preview",
+    "assetIds": ["asset-can-mar-caption"],
+    "channel": "Facebook",
+    "status": "queued",
+    "publishAt": "2026-06-16T14:00:00Z",
+    "qaApprovedBy": "QA desk",
+    "responsibleWording": "18+ only. No guarantees. Keep public football context responsible with risk education.",
+    "workflowStep": "publishing"
+  },
+  {
+    "id": "pub-par-fra",
+    "matchId": "match-par-fra-2026",
+    "articleId": "article-par-fra-preview",
+    "assetIds": ["asset-par-fra-brief"],
+    "channel": "Blog",
+    "status": "scheduled",
+    "publishAt": "2026-06-17T16:00:00Z",
+    "qaApprovedBy": "Lead editor",
+    "responsibleWording": "18+ only. No guarantees. Risk education remains part of the public article.",
+    "workflowStep": "assets"
+  },
+  {
+    "id": "pub-usa-bel",
+    "matchId": "match-usa-bel-2026",
+    "articleId": "article-usa-bel-preview",
+    "assetIds": ["asset-usa-bel-teaser"],
+    "channel": "WhatsApp",
+    "status": "published",
+    "publishAt": "2026-06-19T18:00:00Z",
+    "qaApprovedBy": "Lead editor",
+    "responsibleWording": "18+ only. No guarantees. Encourage responsible, risk-aware football discussion.",
+    "workflowStep": "public_hub"
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "shepherd-mex-eng-2026",
+    "matchId": "match-mex-eng-2026",
+    "outcomes": [
+      {
+        "id": "outcome-mex-eng-tempo",
+        "label": "Tempo contrast",
+        "summary": "Mexico may lean on crowd energy and early pressure while England may try to slow the rhythm.",
+        "editorialUse": "Frame the preview around control, patience, and the first 20 minutes."
+      },
+      {
+        "id": "outcome-mex-eng-width",
+        "label": "Wide areas",
+        "summary": "Both teams can create important territory through full-back movement and switches of play.",
+        "editorialUse": "Explain how flank control could shape territory without presenting certainty."
+      }
+    ],
+    "plainLanguageRead": "This is a heavyweight opener where atmosphere and game management matter as much as star power.",
+    "editorialTakeaways": ["Lead with atmosphere", "Explain tempo management", "Avoid outcome certainty"],
+    "responsibleAngleSummary": "18+ only. No guarantees. Present the match as uncertain football context with risk education.",
+    "createdAt": "2026-05-20T09:00:00Z"
+  },
+  {
+    "id": "shepherd-bra-nor-2026",
+    "matchId": "match-bra-nor-2026",
+    "outcomes": [
+      {
+        "id": "outcome-bra-nor-lines",
+        "label": "Line breaking",
+        "summary": "Brazil's midfield rotations can test Norway's compact shape between the lines.",
+        "editorialUse": "Use tactical language around spacing and defensive patience."
+      },
+      {
+        "id": "outcome-bra-nor-transitions",
+        "label": "Transition threat",
+        "summary": "Norway can make the game uncomfortable if they turn defensive wins into quick forward moves.",
+        "editorialUse": "Balance the article by showing both teams' plausible paths."
+      }
+    ],
+    "plainLanguageRead": "Brazil bring flair and control, but Norway's direct moments can keep the fixture tense.",
+    "editorialTakeaways": ["Balance reputation with matchup detail", "Use tactical education", "Keep wording measured"],
+    "responsibleAngleSummary": "18+ only. No guarantees. Emphasize uncertainty, context, and responsible interpretation.",
+    "createdAt": "2026-05-20T09:15:00Z"
+  },
+  {
+    "id": "shepherd-can-mar-2026",
+    "matchId": "match-can-mar-2026",
+    "outcomes": [
+      {
+        "id": "outcome-can-mar-crowd",
+        "label": "Home-stage energy",
+        "summary": "Canada's crowd can lift the intensity, especially in pressing phases.",
+        "editorialUse": "Tie the public preview to occasion, confidence, and discipline."
+      },
+      {
+        "id": "outcome-can-mar-control",
+        "label": "Morocco control spells",
+        "summary": "Morocco can settle the game through structure and patient possession.",
+        "editorialUse": "Show how calm periods can matter as much as explosive moments."
+      }
+    ],
+    "plainLanguageRead": "This fixture pairs host momentum with a Morocco side comfortable managing emotional games.",
+    "editorialTakeaways": ["Explain pressure management", "Mention host context", "Avoid hype language"],
+    "responsibleAngleSummary": "18+ only. No guarantees. Keep the public read educational and risk-aware.",
+    "createdAt": "2026-05-20T09:30:00Z"
+  },
+  {
+    "id": "shepherd-par-fra-2026",
+    "matchId": "match-par-fra-2026",
+    "outcomes": [
+      {
+        "id": "outcome-par-fra-resistance",
+        "label": "Paraguay resistance",
+        "summary": "Paraguay can make France work through compact defending and physical duels.",
+        "editorialUse": "Position the story around resistance rather than a one-sided expectation."
+      },
+      {
+        "id": "outcome-par-fra-depth",
+        "label": "France squad depth",
+        "summary": "France's attacking depth gives them several ways to change the game state.",
+        "editorialUse": "Use depth as context, not a promise of result."
+      }
+    ],
+    "plainLanguageRead": "France may have more attacking layers, but Paraguay's structure can stretch the contest.",
+    "editorialTakeaways": ["Respect the underdog angle", "Avoid certainty", "Explain game-state changes"],
+    "responsibleAngleSummary": "18+ only. No guarantees. Discuss football possibilities without pressure or certainty.",
+    "createdAt": "2026-05-20T09:45:00Z"
+  },
+  {
+    "id": "shepherd-usa-bel-2026",
+    "matchId": "match-usa-bel-2026",
+    "outcomes": [
+      {
+        "id": "outcome-usa-bel-midfield",
+        "label": "Midfield pressure",
+        "summary": "The United States can disrupt Belgium if their midfield press lands cleanly.",
+        "editorialUse": "Make pressure and spacing the main reader education angle."
+      },
+      {
+        "id": "outcome-usa-bel-experience",
+        "label": "Belgium experience",
+        "summary": "Belgium's experience can help them manage difficult spells and reset possession.",
+        "editorialUse": "Balance home interest with opponent control qualities."
+      }
+    ],
+    "plainLanguageRead": "This match has host energy, midfield intensity, and a Belgium side built to manage pressure.",
+    "editorialTakeaways": ["Lead with midfield", "Balance host story", "Include risk education"],
+    "responsibleAngleSummary": "18+ only. No guarantees. Public language must include uncertainty and responsible context.",
+    "createdAt": "2026-05-20T10:00:00Z"
+  }
+]

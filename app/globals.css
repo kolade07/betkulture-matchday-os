@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fbf8f1;
+  --foreground: #111111;
+  --bk-bg: #fbf8f1;
+  --bk-surface: #ffffff;
+  --bk-text: #111111;
+  --bk-muted: #666666;
+  --bk-border: #eee4d6;
+  --bk-orange: #ff7900;
+  --bk-orange-soft: #fff2e4;
+  --bk-orange-strong: #ff8a1c;
+  --bk-orange-deep: #e36100;
+  --bk-green: #18a05e;
+  --bk-green-soft: #e9fbf1;
+  --bk-blue: #1976d2;
+  --bk-blue-soft: #eaf4ff;
+  --bk-warning: #f59e0b;
+  --bk-danger: #ef4444;
+  --bk-radius-lg: 24px;
+  --bk-radius-md: 16px;
+  --bk-radius-sm: 10px;
+  --bk-shadow-soft: 0 16px 50px rgba(20, 20, 20, 0.06);
+  --bk-glow: rgba(255, 121, 0, 0.48);
+  --bk-panel: rgba(255, 255, 255, 0.94);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 121, 0, 0.06), transparent 25rem),
+    linear-gradient(135deg, #fffdfa 0%, var(--background) 54%, #fbf6ec 100%);
+  color: var(--foreground);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+button,
+a {
+  overflow-wrap: anywhere;
+}
+
+table {
+  max-width: 100%;
+}
+
+.page-texture {
+  position: relative;
+}
+
+.page-texture::before {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 121, 0, 0.055), transparent 18rem),
+    radial-gradient(circle at 84% 12%, rgba(120, 113, 108, 0.035), transparent 22rem),
+    linear-gradient(rgba(255, 121, 0, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 121, 0, 0.018) 1px, transparent 1px);
+  background-size: auto, auto, 24px 24px, 24px 24px;
+  content: "";
+  inset: 0;
+  opacity: 0.9;
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
+.page-texture > * {
+  position: relative;
+  z-index: 1;
+}
+
+.product-canvas {
+  font-size: 0.875rem;
+}
+
+.product-canvas .bk-panel {
+  max-width: 100%;
+}
+
+.product-canvas :where(.grid, .flex) > * {
+  min-width: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input,
+select,
+textarea {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--bk-orange) !important;
+  box-shadow: 0 0 0 3px rgba(246, 164, 58, 0.18) !important;
+}
+
+.bk-btn {
+  align-items: center;
+  background: linear-gradient(135deg, var(--bk-orange-strong), var(--bk-orange));
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: var(--bk-radius-sm);
+  box-shadow: 0 8px 18px rgba(221, 127, 22, 0.22);
+  color: #fff;
+  display: inline-flex;
+  font-weight: 700;
+  justify-content: center;
+  letter-spacing: 0;
+  position: relative;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.bk-btn:hover {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 0 22px var(--bk-glow),
+    0 13px 24px rgba(221, 127, 22, 0.34);
+  filter: saturate(1.06);
+  transform: translateY(-1px);
+}
+
+.bk-btn:disabled,
+.bk-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: grayscale(0.2);
+  opacity: 0.55;
+  transform: none;
+}
+
+.bk-btn:active {
+  transform: translateY(0);
+}
+
+.bk-btn-sm {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+}
+
+.bk-btn-md {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .bk-btn-sm,
+  .bk-btn-md {
+    min-height: 2.5rem;
+  }
+}
+
+.bk-panel {
+  animation: bk-fade-up 360ms ease both;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), var(--bk-panel)),
+    linear-gradient(135deg, rgba(246, 164, 58, 0.08), transparent);
+  border-color: var(--bk-border) !important;
+  border-radius: var(--bk-radius-md);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    var(--bk-shadow-soft);
+}
+
+.bk-lift {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.bk-lift:hover {
+  border-color: rgba(246, 164, 58, 0.55) !important;
+  box-shadow:
+    0 0 0 1px rgba(246, 164, 58, 0.16),
+    0 18px 38px rgba(68, 64, 60, 0.12);
+  transform: translateY(-2px);
+}
+
+.bk-accent-text {
+  color: var(--bk-orange-deep);
+}
+
+@keyframes bk-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bk-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}

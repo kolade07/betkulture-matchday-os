@@ -1,0 +1,13 @@
+import { syncUserToHubSpotContact } from "@/lib/services/hubspotSyncService";
+import { apiError, ok, readJson, requireWriteAccess } from "@/lib/server/http";
+
+export async function POST(request: Request) {
+  try {
+    requireWriteAccess(request);
+    const payload = await readJson<{ properties?: Record<string, string>; userId: string }>(request);
+
+    return ok(await syncUserToHubSpotContact(request, payload.userId, payload.properties));
+  } catch (error) {
+    return apiError(error);
+  }
+}

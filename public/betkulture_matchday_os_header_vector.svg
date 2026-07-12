@@ -1,0 +1,131 @@
+<svg width="1200" height="280" viewBox="0 0 1200 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">BetKulture Matchday OS abstract football intelligence vector</title>
+  <desc id="desc">A minimalist football intelligence vector with a wireframe football, pitch geometry, orbital paths, dotted data texture, and green-orange brand accents.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFCF7"/>
+      <stop offset="0.55" stop-color="#FBFAF5"/>
+      <stop offset="1" stop-color="#F4F8EF"/>
+    </linearGradient>
+
+    <linearGradient id="pitchPlane" x1="720" y1="62" x2="1120" y2="272" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10534A" stop-opacity="0.03"/>
+      <stop offset="0.65" stop-color="#10534A" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#10534A" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <radialGradient id="ballShade" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(895 103) rotate(78) scale(104 100)">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="0.68" stop-color="#FAFAF4" stop-opacity="0.82"/>
+      <stop offset="1" stop-color="#DCE8D9" stop-opacity="0.55"/>
+    </radialGradient>
+
+    <pattern id="dotPattern" x="0" y="0" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="#10534A" opacity="0.18"/>
+    </pattern>
+
+    <pattern id="orangeDotPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.3" fill="#FF7900" opacity="0.22"/>
+    </pattern>
+
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#10534A" flood-opacity="0.10"/>
+    </filter>
+
+    <style>
+      .green-line { stroke: #10534A; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .62; }
+      .green-light { stroke: #45BF5B; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: .48; }
+      .orange-line { stroke: #FF7900; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; opacity: .58; }
+      .grid-line { stroke: #10534A; stroke-width: .7; stroke-linecap: round; stroke-linejoin: round; opacity: .13; }
+      .gold-line { stroke: #B8892F; stroke-width: .85; stroke-linecap: round; stroke-linejoin: round; opacity: .34; }
+      .thin { stroke-width: .8; }
+      .node { fill: #10534A; opacity: .55; }
+      .node-orange { fill: #FF7900; opacity: .78; }
+    </style>
+  </defs>
+
+  <!-- soft card field -->
+  <rect x="0.5" y="0.5" width="1199" height="279" rx="24" fill="url(#bg)" stroke="#10534A" stroke-opacity="0.10"/>
+
+  <!-- data texture -->
+  <rect x="935" y="18" width="235" height="150" fill="url(#orangeDotPattern)" opacity="0.9"/>
+  <rect x="650" y="7" width="300" height="160" fill="url(#dotPattern)" opacity="0.7"/>
+
+  <!-- abstract pitch planes -->
+  <path d="M735 238 L902 54 L1168 238 Z" fill="url(#pitchPlane)"/>
+  <path d="M772 233 L936 79 L1106 233 Z" fill="#10534A" opacity="0.055"/>
+  <path d="M889 238 L1045 91 L1182 238 Z" fill="#45BF5B" opacity="0.045"/>
+
+  <!-- perspective pitch geometry -->
+  <path d="M598 251 C678 145 750 74 831 42" class="grid-line"/>
+  <path d="M661 251 C738 151 805 81 882 43" class="grid-line"/>
+  <path d="M726 251 C791 158 858 91 927 50" class="grid-line"/>
+  <path d="M796 251 C855 168 912 103 979 62" class="grid-line"/>
+  <path d="M861 251 C916 176 972 116 1034 77" class="grid-line"/>
+  <path d="M926 251 C982 184 1037 133 1099 96" class="grid-line"/>
+  <path d="M546 66 L1102 252" class="gold-line"/>
+  <path d="M627 31 L1144 236" class="gold-line"/>
+  <path d="M720 7 L1198 207" class="gold-line"/>
+  <path d="M812 0 L1198 166" class="gold-line"/>
+
+  <!-- orbital football intelligence paths -->
+  <ellipse cx="895" cy="117" rx="185" ry="58" transform="rotate(-18 895 117)" class="green-line"/>
+  <ellipse cx="899" cy="127" rx="205" ry="39" transform="rotate(9 899 127)" class="green-light"/>
+  <path d="M694 178 C770 93 854 55 956 48 C1038 43 1115 60 1168 89" class="green-line thin" opacity="0.34"/>
+  <path d="M815 222 C867 174 942 141 1030 132 C1081 127 1122 132 1155 143" class="orange-line thin" opacity="0.36"/>
+  <path d="M593 226 C674 204 738 200 794 209" class="green-light thin"/>
+
+  <!-- orbit nodes -->
+  <circle cx="725" cy="105" r="3.8" fill="#FFFCF7" stroke="#FF7900" stroke-width="1.4"/>
+  <circle cx="1018" cy="54" r="3.2" fill="#FFFCF7" stroke="#10534A" stroke-width="1.2"/>
+  <circle cx="1094" cy="142" r="4.2" fill="#FFFCF7" stroke="#FF7900" stroke-width="1.4"/>
+  <circle cx="642" cy="209" r="3.4" class="node"/>
+  <circle cx="748" cy="237" r="2.8" class="node-orange"/>
+  <circle cx="860" cy="37" r="2.4" class="node"/>
+  <circle cx="1130" cy="89" r="2.6" class="node-orange"/>
+
+  <!-- main wireframe football -->
+  <g filter="url(#softShadow)">
+    <circle cx="900" cy="118" r="66" fill="url(#ballShade)" stroke="#10534A" stroke-width="1.45" opacity="0.95"/>
+
+    <!-- football panel geometry -->
+    <path d="M888 83 L914 78 L935 95 L931 124 L904 136 L879 122 L873 96 Z" fill="#FFFCF7" fill-opacity="0.62" stroke="#10534A" stroke-width="1.18" opacity="0.74"/>
+    <path d="M904 136 L929 153 L923 178 L895 184 L872 166 L879 122 Z" stroke="#10534A" stroke-width="1.05" opacity="0.62"/>
+    <path d="M931 124 L959 128 L970 151 L953 173 L923 178 L929 153 Z" stroke="#10534A" stroke-width="1.05" opacity="0.56"/>
+    <path d="M935 95 L962 91 L981 111 L970 151 L959 128 L931 124 Z" stroke="#10534A" stroke-width="1.05" opacity="0.55"/>
+    <path d="M914 78 L924 58 L952 66 L962 91 L935 95 Z" stroke="#10534A" stroke-width="1.05" opacity="0.46"/>
+    <path d="M888 83 L868 64 L841 77 L835 105 L873 96 Z" stroke="#10534A" stroke-width="1.05" opacity="0.49"/>
+    <path d="M873 96 L835 105 L826 136 L853 157 L879 122 Z" stroke="#10534A" stroke-width="1.05" opacity="0.55"/>
+    <path d="M879 122 L853 157 L872 166 L895 184 L861 184 L832 164 L826 136" stroke="#10534A" stroke-width="1.05" opacity="0.52"/>
+    <path d="M868 64 C879 55 901 50 924 58" stroke="#10534A" stroke-width="1.05" opacity="0.42"/>
+    <path d="M952 66 C974 77 988 94 992 117" stroke="#10534A" stroke-width="1.05" opacity="0.42"/>
+    <path d="M981 111 C994 132 988 158 969 176" stroke="#10534A" stroke-width="1.05" opacity="0.42"/>
+    <path d="M861 184 C840 176 822 157 813 132" stroke="#10534A" stroke-width="1.05" opacity="0.42"/>
+    <path d="M841 77 C824 91 813 110 813 132" stroke="#10534A" stroke-width="1.05" opacity="0.42"/>
+
+    <!-- subtle construction arcs inside ball -->
+    <path d="M848 75 C891 101 921 139 936 180" stroke="#45BF5B" stroke-width="0.8" opacity="0.28"/>
+    <path d="M833 152 C876 140 928 137 969 151" stroke="#45BF5B" stroke-width="0.8" opacity="0.24"/>
+    <path d="M873 55 C897 85 912 130 905 185" stroke="#B8892F" stroke-width="0.75" opacity="0.25"/>
+  </g>
+
+  <!-- lower pitch trace -->
+  <g opacity="0.45">
+    <path d="M619 268 L845 204 L1090 268" stroke="#10534A" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M738 237 C767 219 798 215 830 224" stroke="#45BF5B" stroke-width="1" stroke-linecap="round"/>
+    <path d="M681 250 L876 250" stroke="#10534A" stroke-width="0.8" stroke-opacity="0.26"/>
+  </g>
+
+  <!-- micro data strokes -->
+  <g opacity="0.55">
+    <path d="M993 34 L1016 34" class="green-line thin"/>
+    <path d="M1030 34 L1043 34" class="green-line thin"/>
+    <path d="M1065 34 L1077 34" class="orange-line thin"/>
+    <path d="M1131 202 L1165 202" class="green-line thin"/>
+    <path d="M1175 202 L1187 202" class="orange-line thin"/>
+    <circle cx="780" cy="48" r="1.8" class="node"/>
+    <circle cx="786" cy="171" r="1.7" class="node-orange"/>
+    <circle cx="1064" cy="221" r="1.9" class="node"/>
+  </g>
+</svg>

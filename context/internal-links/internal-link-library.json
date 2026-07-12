@@ -1,0 +1,88 @@
+[
+  {"label":"World Cup 2026 Hub","url":"/public-hub","reason":"Tournament context"},
+  {"label":"Scorecard Memory","url":"/scorecard","reason":"Accountability context"}
+]
+
+{
+  "step_1": "Identify content type: BTG, ATG, Betting IQ, Social, Community, B2B, Report.",
+  "step_2": "Identify main concept: Shepherd, draw risk, probability, market view, team news, responsible play, operator proof, community.",
+  "step_3": "Select one hub link.",
+  "step_4": "Select one concept link.",
+  "step_5": "Select one context-specific link.",
+  "step_6": "Check that links are not repeated.",
+  "step_7": "Check that anchor text is natural.",
+  "step_8": "Flag placeholder URLs for human confirmation before publishing."
+}
+
+{
+  "internal_links": [
+    {
+      "page_name": "Probability vs Prediction",
+      "url": "/betting-iq/probability-vs-prediction",
+      "recommended_anchor_text": "probability vs prediction",
+      "placement": "Betting IQ Lesson section",
+      "reason": "The article discusses Shepherd signals and should explain why probability is not certainty.",
+      "status": "confirm_before_publish"
+    }
+  ]
+}
+
+{
+  "required_internal_links": [
+    {
+      "page_name": "World Cup 2026 Match Analysis",
+      "url": "/world-cup-2026-match-analysis",
+      "anchor": "World Cup 2026 match analysis",
+      "placement": "Introduction"
+    },
+    {
+      "page_name": "How Shepherd Analysis Works",
+      "url": "/how-shepherd-analysis-works",
+      "anchor": "how Shepherd analysis works",
+      "placement": "Shepherd Match Angles"
+    },
+    {
+      "page_name": "Probability vs Prediction",
+      "url": "/betting-iq/probability-vs-prediction",
+      "anchor": "probability vs prediction",
+      "placement": "Betting IQ Lesson"
+    },
+    {
+      "page_name": "Responsible Betting",
+      "url": "/responsible-betting",
+      "anchor": "responsible betting",
+      "placement": "Responsible Note"
+    }
+  ],
+  "optional_internal_links": [
+    {
+      "page_name": "Draw Risk Explained",
+      "url": "/betting-iq/draw-risk-explained",
+      "anchor": "draw risk",
+      "placement": "Shepherd Match Angles"
+    },
+    {
+      "page_name": "Team News Checks",
+      "url": "/betting-iq/team-news-checks",
+      "anchor": "team news checks",
+      "placement": "What Could Change The Read"
+    }
+  ]
+}
+
+{
+  "live_or_likely_existing": [
+    "/blog",
+    "/betting-iq",
+    "/betkulture",
+    "/world-cup-2026"
+  ],
+  "confirm_before_publish": [
+    "/world-cup-2026-match-analysis",
+    "/how-shepherd-analysis-works",
+    "/betting-iq/probability-vs-prediction",
+    "/responsible-betting",
+    "/operators/matchday-content-engine",
+    "/operators/betkulture-matchday-os"
+  ]
+}

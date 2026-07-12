@@ -1,0 +1,117 @@
+{
+  "brand": [
+    {
+      "id": "banned_phrases",
+      "path": "/context/brand/banned-phrases.md",
+      "used_for": ["all_generation", "qa_review", "publishing", "social_atomiser"]
+    },
+    {
+      "id": "brand_voice",
+      "path": "/context/brand/brand-voice.md",
+      "used_for": ["all_generation", "article_draft", "social_atomiser", "qa_review"]
+    },
+    {
+      "id": "responsible_language",
+      "path": "/context/brand/responsible-language.md",
+      "used_for": ["all_generation", "qa_review", "publishing"]
+    },
+    {
+      "id": "tone_rules",
+      "path": "/context/brand/tone-rules.md",
+      "used_for": ["all_generation", "platform_output", "qa_review"]
+    },
+    {
+      "id": "voice",
+      "path": "/context/brand/voice.md",
+      "used_for": ["all_generation", "article_draft", "social_atomiser"]
+    }
+  ],
+  "internal_links": [
+    {
+      "id": "internal_links",
+      "path": "/context/internal-links/internal-links.md",
+      "used_for": ["article_brief", "article_draft", "qa_review"]
+    }
+  ],
+  "negative_examples": [
+    {
+      "id": "bad_btg_article_draft",
+      "path": "/context/negative-examples/bad-btg-article-draft.md",
+      "used_for": ["article_draft", "qa_review"]
+    },
+    {
+      "id": "bad_btg_brief_draft",
+      "path": "/context/negative-examples/bad-btg-brief-draft.md",
+      "used_for": ["article_brief", "qa_review"]
+    },
+    {
+      "id": "bad_social_copy",
+      "path": "/context/negative-examples/bad-social-copy-example.md",
+      "used_for": ["social_atomiser", "qa_review"]
+    },
+    {
+      "id": "generic_output",
+      "path": "/context/negative-examples/generic-output.md",
+      "used_for": ["all_generation", "qa_review", "quality_gate"]
+    },
+    {
+      "id": "platform_mismatch",
+      "path": "/context/negative-examples/platform-mismatch.md",
+      "used_for": ["social_atomiser", "qa_review", "publishing"]
+    }
+  ],
+  "output_samples": [
+    {
+      "id": "instagram_carousel_notes",
+      "path": "/context/output-samples/instagram-carousel-sample-notes.md",
+      "used_for": ["social_atomiser", "design_brief"]
+    },
+    {
+      "id": "linkedin_notes",
+      "path": "/context/output-samples/linkedin-sample-notes.md",
+      "used_for": ["social_atomiser", "b2b_insight"]
+    },
+    {
+      "id": "qa_notes",
+      "path": "/context/output-samples/qa-sample-notes.md",
+      "used_for": ["qa_review"]
+    },
+    {
+      "id": "x_thread_notes",
+      "path": "/context/output-samples/x-thread-sample-notes.md",
+      "used_for": ["social_atomiser"]
+    },
+    {
+      "id": "tiktok_script_notes",
+      "path": "/context/output-samples/tiktok-script-sample-notes.md",
+      "used_for": ["social_atomiser"]
+    },
+    {
+      "id": "whatsapp_notes",
+      "path": "/context/output-samples/whatsapp-sample-notes.md",
+      "used_for": ["social_atomiser", "community_manager"]
+    },
+    {
+      "id": "approved_btg_brief_pattern",
+      "path": "/context/output-samples/approved-btg-brief-sample-pattern.md",
+      "used_for": ["article_brief"]
+    },
+    {
+      "id": "approved_instagram_carousel_pattern",
+      "path": "/context/output-samples/approved-instagram-carousel-pattern.md",
+      "used_for": ["social_atomiser"]
+    },
+    {
+      "id": "approved_x_thread_pattern",
+      "path": "/context/output-samples/approved-x-thread-pattern.md",
+      "used_for": ["social_atomiser"]
+    }
+  ],
+  "rubrics": [
+    {
+      "id": "match_intelligence_variation_rules",
+      "path": "/context/rubrics/match-intelligence-and-variation-rules.md",
+      "used_for": ["match_intelligence", "article_brief", "article_draft", "social_atomiser", "qa_review", "quality_gate"]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"type":"object","required":["matchId","rawRows","organisedRows","summary","warnings","createdAt","updatedAt"]}

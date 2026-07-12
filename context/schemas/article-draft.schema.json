@@ -1,0 +1,1 @@
+{"type":"object","required":["matchId","title","metaDescription","sections","internalLinks","qualityGate","sourceMap","status"]}

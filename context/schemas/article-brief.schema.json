@@ -1,0 +1,1 @@
+{"type":"object","required":["briefId","matchId","fixture","articleType","seoTitle","metaDescription","h1","primaryKeyword","sectionInstructions","responsibleLanguageGuidance","sourceMap"]}

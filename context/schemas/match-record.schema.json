@@ -1,0 +1,1 @@
+{"type":"object","required":["matchId","fixture","teamA","teamB","tournament","round","matchDate","kickoffTime","venue","targetGeo","status","createdAt","updatedAt"]}

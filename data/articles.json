@@ -1,0 +1,127 @@
+[
+  {
+    "id": "article-mex-eng-preview",
+    "matchId": "match-mex-eng-2026",
+    "shepherdId": "shepherd-mex-eng-2026",
+    "type": "BTG",
+    "title": "Mexico vs England: atmosphere, tempo, and the opening-night test",
+    "metaDescription": "A responsible World Cup 2026 preview focused on Mexico vs England match context, tactical rhythm, and risk education.",
+    "body": "Mexico vs England brings a huge opening-night feel, but the useful read is tactical and emotional control. Mexico can feed off the crowd, while England may prefer patience, territory, and careful game management. 18+ only. No guarantees. This article is educational football context and includes risk awareness.",
+    "outline": ["Opening atmosphere", "Tempo control", "Wide-area matchups", "Responsible read"],
+    "internalLinks": ["/match/match-mex-eng-2026", "/scorecard"],
+    "seoBasicsComplete": true,
+    "guardrails": [
+      {
+        "id": "guard-mex-eng-responsible",
+        "label": "Responsible wording present",
+        "status": "pass",
+        "note": "Includes 18+ only, No guarantees, and risk education wording."
+      }
+    ],
+    "status": "draft",
+    "responsibleWording": "18+ only. No guarantees. Football coverage is for context and risk education.",
+    "workflowStep": "editor",
+    "createdAt": "2026-05-21T08:00:00Z",
+    "updatedAt": "2026-05-21T08:30:00Z"
+  },
+  {
+    "id": "article-bra-nor-preview",
+    "matchId": "match-bra-nor-2026",
+    "shepherdId": "shepherd-bra-nor-2026",
+    "type": "ATG",
+    "title": "Brazil vs Norway: flair, structure, and transition control",
+    "metaDescription": "A measured Brazil vs Norway article for World Cup 2026, centred on tactical context and safer public wording.",
+    "body": "Brazil vs Norway offers a sharp contrast between Brazil's creative rotations and Norway's ability to move forward quickly after regains. The preview should help readers understand pressure points without implying certainty. 18+ only. No guarantees. Keep football decisions responsible and risk-aware.",
+    "outline": ["Brazil spacing", "Norway transitions", "Balanced public framing", "Risk education"],
+    "internalLinks": ["/match/match-bra-nor-2026", "/public-hub"],
+    "seoBasicsComplete": true,
+    "guardrails": [
+      {
+        "id": "guard-bra-nor-balanced",
+        "label": "No guaranteed-outcome language",
+        "status": "pass",
+        "note": "Uses balanced tactical wording and avoids certainty."
+      }
+    ],
+    "status": "in_review",
+    "responsibleWording": "18+ only. No guarantees. This content explains uncertainty and risk.",
+    "workflowStep": "qa_article",
+    "createdAt": "2026-05-21T08:15:00Z",
+    "updatedAt": "2026-05-21T08:45:00Z"
+  },
+  {
+    "id": "article-can-mar-preview",
+    "matchId": "match-can-mar-2026",
+    "shepherdId": "shepherd-can-mar-2026",
+    "type": "BTG",
+    "title": "Canada vs Morocco: host momentum meets tournament composure",
+    "metaDescription": "A Canada vs Morocco World Cup 2026 preview with responsible wording and football context.",
+    "body": "Canada vs Morocco should be framed through emotion, structure, and discipline. Canada may bring host energy, while Morocco can use calm possession and defensive organisation to quiet the rhythm. 18+ only. No guarantees. This is football education with risk awareness.",
+    "outline": ["Host energy", "Morocco control", "Game rhythm", "Responsible read"],
+    "internalLinks": ["/match/match-can-mar-2026", "/scorecard"],
+    "seoBasicsComplete": true,
+    "guardrails": [
+      {
+        "id": "guard-can-mar-public",
+        "label": "Public-safe framing",
+        "status": "pass",
+        "note": "Responsible wording is present in body and metadata."
+      }
+    ],
+    "status": "draft",
+    "responsibleWording": "18+ only. No guarantees. Use this match context responsibly with risk education.",
+    "workflowStep": "editor",
+    "createdAt": "2026-05-21T08:30:00Z",
+    "updatedAt": "2026-05-21T09:00:00Z"
+  },
+  {
+    "id": "article-par-fra-preview",
+    "matchId": "match-par-fra-2026",
+    "shepherdId": "shepherd-par-fra-2026",
+    "type": "OperatorProof",
+    "title": "Paraguay vs France: resistance, depth, and patient interpretation",
+    "metaDescription": "Responsible Paraguay vs France World Cup 2026 context for public matchday coverage.",
+    "body": "Paraguay vs France should not be reduced to reputation. Paraguay's compact resistance can shape long spells, while France's depth gives the match several possible turns. 18+ only. No guarantees. Public coverage should support risk education and careful interpretation.",
+    "outline": ["Paraguay structure", "France depth", "Possible game states", "Responsible interpretation"],
+    "internalLinks": ["/match/match-par-fra-2026", "/public-hub"],
+    "seoBasicsComplete": true,
+    "guardrails": [
+      {
+        "id": "guard-par-fra-certainty",
+        "label": "Certainty avoided",
+        "status": "pass",
+        "note": "Uses possibility language and responsible context."
+      }
+    ],
+    "status": "approved",
+    "responsibleWording": "18+ only. No guarantees. Risk education belongs in every public read.",
+    "workflowStep": "atomiser",
+    "createdAt": "2026-05-21T08:45:00Z",
+    "updatedAt": "2026-05-21T09:15:00Z"
+  },
+  {
+    "id": "article-usa-bel-preview",
+    "matchId": "match-usa-bel-2026",
+    "shepherdId": "shepherd-usa-bel-2026",
+    "type": "BettingIQ",
+    "title": "United States vs Belgium: pressure, patience, and reading uncertainty",
+    "metaDescription": "A responsible United States vs Belgium World Cup 2026 explainer focused on football uncertainty and risk education.",
+    "body": "United States vs Belgium is a useful lesson in reading pressure without overreacting. The United States can create energy through midfield intensity, while Belgium may rely on experience to reset the match. 18+ only. No guarantees. This is risk education, not a promise about what will happen.",
+    "outline": ["Midfield pressure", "Belgium reset moments", "How to read uncertainty", "Responsible public wording"],
+    "internalLinks": ["/match/match-usa-bel-2026", "/scorecard"],
+    "seoBasicsComplete": true,
+    "guardrails": [
+      {
+        "id": "guard-usa-bel-risk",
+        "label": "Risk education wording",
+        "status": "pass",
+        "note": "Includes required responsible signals."
+      }
+    ],
+    "status": "published",
+    "responsibleWording": "18+ only. No guarantees. Treat football analysis as uncertain and risk-aware.",
+    "workflowStep": "match_detail",
+    "createdAt": "2026-05-21T09:00:00Z",
+    "updatedAt": "2026-05-21T09:30:00Z"
+  }
+]
