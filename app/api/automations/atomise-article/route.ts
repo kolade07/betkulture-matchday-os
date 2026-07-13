@@ -3,6 +3,8 @@ import type { ArticleBrief, ArticleSourceObject, MatchRecord, SocialAsset, Sheph
 import { aiIntelligenceService } from "@/lib/services/aiIntelligenceService";
 import { atomisationService } from "@/lib/services/atomisationService";
 import { contextRetrievalService } from "@/lib/services/contextRetrievalService";
+import { contextLeakageChecker } from "@/lib/services/contextLeakageChecker";
+import { generationBundleService } from "@/lib/services/generationBundleService";
 import { liveResearchService } from "@/lib/services/liveResearchService";
 import { qualityGateService } from "@/lib/services/qualityGateService";
 import { sourceMapService } from "@/lib/services/sourceMapService";
@@ -37,6 +39,18 @@ export async function POST(request: Request) {
       matchRecord: payload.matchRecord,
       workflowStage: "social_asset",
     });
+    const bundle = generationBundleService.buildGenerationBundle({
+      aiIntelligenceBrief,
+      articleBrief: payload.articleBrief ?? payload.matchRecord.articleBrief,
+      articleSourceObject,
+      contextRules: contextBundle,
+      evidenceSnapshot: liveDataBundle.evidenceSnapshot,
+      matchRecord: payload.matchRecord,
+      outputType: "social_asset",
+      platform,
+      shepherdInterpretation: payload.shepherdInterpretation ?? payload.matchRecord.shepherdData,
+    });
+    generationBundleService.assertGenerationReady(bundle, "social_asset");
     const assets = atomisationService.runPlatformAtomisationEngine({
         articleBrief: payload.articleBrief ?? payload.matchRecord.articleBrief,
         articleSourceObject,
@@ -59,6 +73,12 @@ export async function POST(request: Request) {
           platform,
           workflowStage: "social_asset",
         });
+        const leakageCheck = contextLeakageChecker.detectContextLeakage(asset.body);
+        const forbidden = (articleSourceObject.forbiddenFragments ?? []).filter((fragment) => asset.body.toLowerCase().includes(fragment.toLowerCase()));
+        if (leakageCheck.status !== "pass" || forbidden.length) {
+          throw new Error(leakageCheck.status !== "pass" ? leakageCheck.reason : `Social asset contains forbidden article-source fragment: ${forbidden[0]}`);
+        }
+        sourceMap.contextLeakageCheck = leakageCheck;
         return {
           ...asset,
           qualityGate: qualityGateService.runLiveQualityGate({
@@ -74,6 +94,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       aiIntelligenceBrief,
+      debug: generationBundleService.createGenerationDebugLog(bundle, "social_asset", platform, assets.some((asset) => asset.qualityGate?.status === "block") ? "block" : "pass"),
       evidenceSnapshot: liveDataBundle.evidenceSnapshot,
       liveDataBundle,
       result: assets,

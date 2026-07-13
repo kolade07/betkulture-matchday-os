@@ -274,9 +274,13 @@ export type ArticleSourceObject = {
   articleAudience?: string;
   articleMessage?: string;
   articleTone?: string;
+  articleTitle?: string;
   bodyHtml?: string;
   bodyText: string;
+  contentMoment?: "BTG" | "ATG";
   createdAt: string;
+  fixture?: string;
+  forbiddenFragments?: string[];
   extractedAngles: string[];
   extractedHooks?: string[];
   extractedKeyPoints?: string[];
@@ -288,8 +292,17 @@ export type ArticleSourceObject = {
   fileName?: string;
   headings?: string[];
   linkedBriefId?: string;
+  localisationAngle?: string;
+  mainAngle?: string;
   matchId: string;
   metaDescription?: string;
+  metaSummary?: string;
+  keyBattle?: string;
+  responsibleNote?: string;
+  riskNotes?: string[];
+  shepherdAngle?: string;
+  topPicks?: string[];
+  usableHooks?: string[];
   qualityChecks: ReturnType<typeof scanContent>;
   sourceMap?: SourceMap;
   sourceObjectId: string;
@@ -502,6 +515,35 @@ export type ExtractedSourceFacts = {
   tacticalNotes: string[];
   teamNews: string[];
   venue: string;
+  facts: ExtractedFact[];
+};
+
+export type ExtractedFact = {
+  confidence: number;
+  field:
+    | "fixture"
+    | "date"
+    | "kickoffTime"
+    | "venue"
+    | "competition"
+    | "round"
+    | "teamNews"
+    | "injuries"
+    | "suspensions"
+    | "currentForm"
+    | "tacticalNotes"
+    | "managerQuotes"
+    | "finalScore"
+    | "goalscorers"
+    | "cards"
+    | "keyEvents"
+    | "extraTime"
+    | "penalties"
+    | "matchStatus";
+  freshness: LiveSource["freshnessStatus"];
+  sourceId: string;
+  team?: string;
+  value: string;
 };
 
 export type EvidenceSnapshot = {
@@ -524,7 +566,8 @@ export type EvidenceSnapshot = {
   sourceConflicts: LiveDataConflict[];
   sourceSummaries: string[];
   sources: LiveSource[];
-  status: "draft_only" | "source_grounded" | "verified" | "blocked";
+  status: "empty" | "draft_only" | "source_grounded" | "verified" | "blocked";
+  extractedFacts: ExtractedFact[];
   teamContext: {
     teamA: {
       availabilityNotes: string[];

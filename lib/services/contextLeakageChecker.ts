@@ -20,7 +20,7 @@ const leakedPhrases = [
   "The writer should",
 ];
 
-export function checkContextLeakage(text: string): ContextLeakageCheckResult {
+export function detectContextLeakage(text: string): ContextLeakageCheckResult {
   const lower = text.toLowerCase();
   const matches = leakedPhrases.filter((phrase) => lower.includes(phrase.toLowerCase()));
   const status = matches.some((phrase) => /output schema|visible: ##|context files are constraints|regeneration instruction/i.test(phrase))
@@ -36,6 +36,19 @@ export function checkContextLeakage(text: string): ContextLeakageCheckResult {
   };
 }
 
+export const checkContextLeakage = detectContextLeakage;
+
+export function runContextLeakageGate(output: { body?: string; text?: string } | string) {
+  const text = typeof output === "string" ? output : output.body ?? output.text ?? "";
+  const result = detectContextLeakage(text);
+  if (result.status === "block" || result.status === "revise") {
+    throw new Error(result.reason);
+  }
+  return result;
+}
+
 export const contextLeakageChecker = {
   checkContextLeakage,
+  detectContextLeakage,
+  runContextLeakageGate,
 };

@@ -3,6 +3,8 @@ import type { ArticleBrief, MatchRecord } from "@/lib/masterWorkflow";
 import { aiIntelligenceService } from "@/lib/services/aiIntelligenceService";
 import { articleGenerationService } from "@/lib/services/articleGenerationService";
 import { contextRetrievalService } from "@/lib/services/contextRetrievalService";
+import { contextLeakageChecker } from "@/lib/services/contextLeakageChecker";
+import { generationBundleService } from "@/lib/services/generationBundleService";
 import { liveResearchService } from "@/lib/services/liveResearchService";
 import { qualityGateService } from "@/lib/services/qualityGateService";
 import { sourceMapService } from "@/lib/services/sourceMapService";
@@ -50,6 +52,21 @@ export async function POST(request: Request) {
       outputType: "article_draft",
       workflowStage: "btg_draft",
     });
+    const bundle = generationBundleService.buildGenerationBundle({
+      aiIntelligenceBrief,
+      articleBrief,
+      contextRules: contextBundle,
+      evidenceSnapshot: liveDataBundle.evidenceSnapshot,
+      matchRecord: payload.matchRecord,
+      outputType: "article_draft",
+      sourceMap,
+    });
+    generationBundleService.assertGenerationReady(bundle, "article_draft");
+    const leakageCheck = contextLeakageChecker.detectContextLeakage(draftText(result));
+    if (leakageCheck.status !== "pass") {
+      return NextResponse.json({ error: leakageCheck.reason, leakageCheck }, { status: 422 });
+    }
+    sourceMap.contextLeakageCheck = leakageCheck;
     result.sourceMap = sourceMap;
     result.qualityGate = qualityGateService.runLiveQualityGate({
       aiIntelligenceBrief,
@@ -58,9 +75,13 @@ export async function POST(request: Request) {
       sourceMap,
       text: draftText(result),
     });
+    if (result.qualityGate.status === "block" || !result.qualityGate.canSave) {
+      return NextResponse.json({ error: result.qualityGate.issues[0] ?? "Article draft failed quality gate.", qualityGate: result.qualityGate }, { status: 422 });
+    }
 
     return NextResponse.json({
       aiIntelligenceBrief,
+      debug: generationBundleService.createGenerationDebugLog(bundle, "article_draft", undefined, result.qualityGate.status),
       evidenceSnapshot: liveDataBundle.evidenceSnapshot,
       liveDataBundle,
       result,

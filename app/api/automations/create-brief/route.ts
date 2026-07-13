@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import type { MatchRecord, ShepherdInterpretationRecord } from "@/lib/masterWorkflow";
 import { aiIntelligenceService } from "@/lib/services/aiIntelligenceService";
 import { contextRetrievalService } from "@/lib/services/contextRetrievalService";
+import { contextLeakageChecker } from "@/lib/services/contextLeakageChecker";
+import { generationBundleService } from "@/lib/services/generationBundleService";
 import { liveResearchService } from "@/lib/services/liveResearchService";
 import { qualityGateService } from "@/lib/services/qualityGateService";
-import { articleBriefToMarkdown, seoBriefService } from "@/lib/services/seoBriefService";
+import { articleBriefQualityText, seoBriefService } from "@/lib/services/seoBriefService";
 import { sourceMapService } from "@/lib/services/sourceMapService";
 
 export async function POST(request: Request) {
@@ -41,17 +43,37 @@ export async function POST(request: Request) {
       outputType: "article_brief",
       workflowStage: "btg_brief",
     });
+    const bundle = generationBundleService.buildGenerationBundle({
+      aiIntelligenceBrief,
+      articleBrief: result.articleBrief,
+      contextRules: contextBundle,
+      evidenceSnapshot: liveDataBundle.evidenceSnapshot,
+      matchRecord: payload.matchRecord,
+      outputType: "article_brief",
+      shepherdInterpretation,
+      sourceMap,
+    });
+    generationBundleService.assertGenerationReady(bundle, "article_brief");
+    const leakageCheck = contextLeakageChecker.detectContextLeakage(articleBriefQualityText(result.articleBrief));
+    if (leakageCheck.status !== "pass") {
+      return NextResponse.json({ error: leakageCheck.reason, leakageCheck }, { status: 422 });
+    }
+    sourceMap.contextLeakageCheck = leakageCheck;
     result.articleBrief.sourceMap = sourceMap;
     result.articleBrief.qualityGate = qualityGateService.runLiveQualityGate({
       aiIntelligenceBrief,
       liveDataBundle,
       matchRecord: payload.matchRecord,
       sourceMap,
-      text: articleBriefToMarkdown(result.articleBrief),
+      text: articleBriefQualityText(result.articleBrief),
     });
+    if (result.articleBrief.qualityGate.status === "block" || !result.articleBrief.qualityGate.canSave) {
+      return NextResponse.json({ error: result.articleBrief.qualityGate.issues[0] ?? "Article brief failed quality gate.", qualityGate: result.articleBrief.qualityGate }, { status: 422 });
+    }
 
     return NextResponse.json({
       aiIntelligenceBrief,
+      debug: generationBundleService.createGenerationDebugLog(bundle, "article_brief", undefined, result.articleBrief.qualityGate.status),
       evidenceSnapshot: liveDataBundle.evidenceSnapshot,
       liveDataBundle,
       result,

@@ -193,7 +193,7 @@ export function articleBriefToMarkdown(brief: ArticleBrief) {
   ].join("\n");
 }
 
-function articleBriefQualityText(brief: ArticleBrief) {
+export function articleBriefQualityText(brief: ArticleBrief) {
   return [
     `# ${brief.h1}`,
     "",
@@ -221,12 +221,11 @@ function articleBriefQualityText(brief: ArticleBrief) {
     "## Key Data Points",
     brief.keyDataPoints.map((item) => `- ${item}`).join("\n"),
     "",
-    "## Section Instructions",
+    "## Editorial Sections",
     brief.sectionInstructions.map((section) => [
       `### ${section.heading}`,
-      `Purpose: ${section.purpose}`,
-      `Writing instructions: ${section.writingInstructions}`,
-      `Tone guidance: ${section.toneGuidance}`,
+      section.purpose,
+      section.toneGuidance,
     ].join("\n")).join("\n\n"),
     "",
     "## Responsible Language Guidance",

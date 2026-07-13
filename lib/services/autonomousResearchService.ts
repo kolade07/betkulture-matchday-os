@@ -81,14 +81,41 @@ function noteIncludesAny(text: string, words: string[]) {
   return words.some((word) => lower.includes(word));
 }
 
-function extractedNotes(facts: ExtractedSourceFacts[], key: keyof ExtractedSourceFacts) {
+type ExtractedNoteKey =
+  | "cards"
+  | "confirmedLineups"
+  | "goalscorers"
+  | "injuries"
+  | "keyEvents"
+  | "predictedLineups"
+  | "recentForm"
+  | "suspensions"
+  | "tacticalNotes"
+  | "teamNews";
+
+function extractedNotes(facts: ExtractedSourceFacts[], key: ExtractedNoteKey): string[] {
   return Array.from(new Set(facts.flatMap((fact) => {
     const value = fact[key];
-    return Array.isArray(value) ? value : typeof value === "string" && value ? [value] : [];
+    return Array.isArray(value) ? value : [];
   }))).slice(0, 8);
 }
 
-function normalizeLiveData(matchRecord: MatchRecord, discovered: DiscoveredSource[], extractedFacts: ExtractedSourceFacts[], providerData: Record<string, unknown>) {
+function normalizeLiveData(matchRecord: MatchRecord, discovered: DiscoveredSource[], extractedFacts: ExtractedSourceFacts[], providerData: Record<string, unknown>): {
+  currentForm: string[];
+  extraTime: boolean;
+  finalScore: string;
+  goalscorers: string[];
+  injuries: string[];
+  kickoffTime: string;
+  matchEvents: string[];
+  matchStatus: string;
+  officialSquads: string[];
+  penalties: boolean;
+  providerFixture: string;
+  suspensions: string[];
+  teamNews: string[];
+  venue: string;
+} {
   const providerMatch = providerData.footballDataMatch as Record<string, unknown> | undefined;
   const homeTeam = typeof providerMatch?.homeTeam === "object" && providerMatch.homeTeam ? String((providerMatch.homeTeam as Record<string, unknown>).name ?? "") : "";
   const awayTeam = typeof providerMatch?.awayTeam === "object" && providerMatch.awayTeam ? String((providerMatch.awayTeam as Record<string, unknown>).name ?? "") : "";

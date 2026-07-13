@@ -2,6 +2,7 @@ import "server-only";
 
 import type {
   EvidenceSnapshot,
+  ExtractedFact,
   ExtractedSourceFacts,
   LiveDataBundle,
   LiveSource,
@@ -18,6 +19,11 @@ function externalSources(sources: LiveSource[]) {
   return sources.filter((source) => !["internal", "user_provided"].includes(source.sourceType));
 }
 
+function externalFacts(facts: ExtractedFact[], sources: LiveSource[]) {
+  const externalSourceIds = new Set(externalSources(sources).map((source) => source.sourceId));
+  return facts.filter((fact) => externalSourceIds.has(fact.sourceId));
+}
+
 function unique(values: string[]) {
   return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
 }
@@ -26,17 +32,19 @@ function strongest(facts: ExtractedSourceFacts[]) {
   return [...facts].sort((a, b) => b.factsConfidence - a.factsConfidence)[0];
 }
 
-function statusFor(bundle: LiveDataBundle, extractedFacts: ExtractedSourceFacts[]) {
+function statusFor(bundle: LiveDataBundle, extractedFactItems: ExtractedFact[]) {
   const external = externalSources(bundle.sources);
   if (bundle.conflicts.length) return "blocked" as const;
+  if (!bundle.sources.length) return "empty" as const;
   if (!external.length) return "draft_only" as const;
+  if (!externalFacts(extractedFactItems, bundle.sources).length) return "draft_only" as const;
   const importantFacts = [
     bundle.liveData.kickoffTime,
     bundle.liveData.venue,
     bundle.competition,
     bundle.round,
   ].filter(Boolean);
-  if (importantFacts.length >= 4 && extractedFacts.some((fact) => fact.factsConfidence >= 65)) return "verified" as const;
+  if (importantFacts.length >= 4 && externalFacts(extractedFactItems, bundle.sources).some((fact) => fact.confidence >= 65)) return "verified" as const;
   return "source_grounded" as const;
 }
 
@@ -57,6 +65,7 @@ export function buildEvidenceSnapshot(
   matchRecord: MatchRecord,
 ): EvidenceSnapshot {
   const best = strongest(extractedFacts);
+  const extractedFactItems = Array.from(new Map(extractedFacts.flatMap((item) => item.facts).map((item) => [`${item.field}:${item.sourceId}:${item.value}`, item])).values());
   const allConflicts = unique([
     ...sourceConflictService.compareFactsAcrossSources(extractedFacts),
     ...bundle.conflicts.map((conflict) => `${conflict.field}: ${conflict.matchRecordValue} vs ${conflict.liveSourceValue}`),
@@ -65,11 +74,12 @@ export function buildEvidenceSnapshot(
     ...bundle.conflicts,
     ...sourceConflictService.detectSourceConflicts(matchRecord, extractedFacts),
   ];
-  const status = sourceConflicts.length ? "blocked" : statusFor({ ...bundle, conflicts: sourceConflicts }, extractedFacts);
+  const status = sourceConflicts.length ? "blocked" : statusFor({ ...bundle, conflicts: sourceConflicts }, extractedFactItems);
   const missingFacts = unique([
     ...bundle.missingFacts,
     ...(best?.teamNews.length || bundle.liveData.teamNews.length ? [] : ["Fresh team news"]),
     ...(externalSources(bundle.sources).length ? [] : ["External source evidence"]),
+    ...(externalFacts(extractedFactItems, bundle.sources).length ? [] : ["Extracted facts from external sources"]),
     ...allConflicts.map((item) => `Resolve source conflict: ${item}`),
   ]);
 
@@ -78,6 +88,7 @@ export function buildEvidenceSnapshot(
     canGenerateDraftOnlyOutput: true,
     canGeneratePublishableOutput: ["source_grounded", "verified"].includes(status) && !sourceConflicts.length && missingFacts.every((fact) => !/external source evidence|resolve source conflict/i.test(fact)),
     evidenceId: `evidence-${matchId}-${Date.now()}`,
+    extractedFacts: extractedFactItems,
     fixture: bundle.fixture,
     lastRefreshedAt: now(),
     matchId,

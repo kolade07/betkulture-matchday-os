@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { ExtractedSourceFacts, MatchRecord, SourceCandidate } from "@/lib/masterWorkflow";
+import type { ExtractedFact, ExtractedSourceFacts, MatchRecord, SourceCandidate } from "@/lib/masterWorkflow";
 
 function firstMatch(text: string, patterns: RegExp[]) {
   for (const pattern of patterns) {
@@ -20,7 +20,7 @@ function snippets(text: string, patterns: RegExp[], limit = 4) {
   return Array.from(new Set(matches)).slice(0, limit).map((sentence) => sentence.slice(0, 240));
 }
 
-function confidenceFromFacts(facts: Omit<ExtractedSourceFacts, "factsConfidence">) {
+function confidenceFromFacts(facts: Omit<ExtractedSourceFacts, "factsConfidence" | "facts">) {
   const fields = [
     facts.fixture,
     facts.date,
@@ -35,6 +35,22 @@ function confidenceFromFacts(facts: Omit<ExtractedSourceFacts, "factsConfidence"
     facts.finalScore,
   ].filter(Boolean);
   return Math.min(100, 30 + fields.length * 6);
+}
+
+function fact(field: ExtractedFact["field"], value: string, candidate: SourceCandidate, confidence = 62, team?: string): ExtractedFact[] {
+  if (!value) return [];
+  return [{
+    confidence,
+    field,
+    freshness: candidate.freshnessScore >= 70 ? "fresh" : candidate.freshnessScore >= 45 ? "acceptable" : "unknown",
+    sourceId: candidate.sourceId,
+    team,
+    value,
+  }];
+}
+
+function listFacts(field: ExtractedFact["field"], values: string[], candidate: SourceCandidate, confidence = 58, team?: string): ExtractedFact[] {
+  return values.flatMap((value) => fact(field, value, candidate, confidence, team));
 }
 
 export function extractFactsFromSource(pageContent: { bodyText: string; headings: string[]; metaDescription: string; title: string }, matchRecord: MatchRecord, candidate: SourceCandidate): ExtractedSourceFacts {
@@ -70,9 +86,31 @@ export function extractFactsFromSource(pageContent: { bodyText: string; headings
     teamNews: snippets(text, [/team news/i, /squad/i, /lineup/i, /availability/i], 4),
     venue: text.toLowerCase().includes(matchRecord.userInput.venue.toLowerCase()) ? matchRecord.userInput.venue : firstMatch(text, [/Venue[:\s]+([^.\n]+)/i]),
   };
+  const extractedFacts: ExtractedFact[] = [
+    ...fact("fixture", draft.fixture, candidate, 72),
+    ...fact("date", draft.date, candidate, 64),
+    ...fact("kickoffTime", draft.kickoffTime, candidate, 64),
+    ...fact("venue", draft.venue, candidate, 68),
+    ...fact("competition", draft.competition, candidate, 65),
+    ...fact("round", draft.round, candidate, 62),
+    ...listFacts("teamNews", draft.teamNews, candidate, 58),
+    ...listFacts("injuries", draft.injuries, candidate, 58),
+    ...listFacts("suspensions", draft.suspensions, candidate, 58),
+    ...listFacts("currentForm", draft.recentForm, candidate, 55),
+    ...listFacts("tacticalNotes", draft.tacticalNotes, candidate, 54),
+    ...listFacts("managerQuotes", draft.managerQuotes, candidate, 52),
+    ...fact("finalScore", draft.finalScore, candidate, 70),
+    ...listFacts("goalscorers", draft.goalscorers, candidate, 62),
+    ...listFacts("cards", draft.cards, candidate, 56),
+    ...listFacts("keyEvents", draft.keyEvents, candidate, 58),
+    ...fact("extraTime", draft.extraTime ? "true" : "", candidate, 60),
+    ...fact("penalties", draft.penalties ? "true" : "", candidate, 60),
+    ...fact("matchStatus", draft.matchStatus, candidate, 64),
+  ];
 
   return {
     ...draft,
+    facts: extractedFacts,
     factsConfidence: confidenceFromFacts(draft),
   };
 }
@@ -81,7 +119,26 @@ export function normaliseExtractedFacts(extractedFacts: ExtractedSourceFacts[]) 
   return extractedFacts;
 }
 
+export function dedupeExtractedFacts(facts: ExtractedFact[]) {
+  const seen = new Set<string>();
+  return facts.filter((item) => {
+    const key = `${item.field}:${item.sourceId}:${item.value.toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function attachFactsToEvidenceSnapshot<T extends { extractedFacts?: ExtractedFact[] }>(_matchId: string, facts: ExtractedFact[], snapshot: T) {
+  return {
+    ...snapshot,
+    extractedFacts: dedupeExtractedFacts([...(snapshot.extractedFacts ?? []), ...facts]),
+  };
+}
+
 export const factExtractionService = {
+  attachFactsToEvidenceSnapshot,
+  dedupeExtractedFacts,
   extractFactsFromSource,
   normaliseExtractedFacts,
 };

@@ -51,6 +51,15 @@ export function LiveResearchPanel({
           : "unknown";
 
   const intelligenceStatus = evidenceSnapshot?.status ?? (liveDataBundle ? "draft_only" : "unknown");
+  const externalSources = evidenceSnapshot?.sources.filter((source) => !["internal", "user_provided"].includes(source.sourceType)) ?? [];
+  const factsExtracted = evidenceSnapshot?.extractedFacts.length ?? 0;
+  const honestStatusLabel =
+    evidenceSnapshot?.sourceConflicts.length ? "Blocked: conflicting facts" :
+    intelligenceStatus === "draft_only" && externalSources.length > 0 && factsExtracted === 0 ? "Sources found, facts not extracted" :
+    intelligenceStatus === "draft_only" ? "Draft-only intelligence" :
+    intelligenceStatus === "source_grounded" ? "Source-grounded" :
+    intelligenceStatus === "verified" ? "Verified" :
+    intelligenceStatus.replaceAll("_", " ");
   const statusTone =
     intelligenceStatus === "verified" ? "green" :
     intelligenceStatus === "source_grounded" ? "blue" :
@@ -67,7 +76,7 @@ export function LiveResearchPanel({
           </p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <StatusPill tone={statusTone}>{intelligenceStatus.replaceAll("_", " ")}</StatusPill>
+          <StatusPill tone={statusTone}>{honestStatusLabel}</StatusPill>
           <StatusPill tone={freshnessTone(freshness)}>{freshness}</StatusPill>
         </div>
       </div>
@@ -79,9 +88,12 @@ export function LiveResearchPanel({
       <div className="mt-4 grid gap-3">
         <div className="rounded-md border border-stone-200 bg-stone-50 p-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Sources</p>
-          <p className="mt-1 text-sm font-semibold text-stone-950">{liveDataBundle?.sources.length ?? 0} checked</p>
+          <p className="mt-1 text-sm font-semibold text-stone-950">{externalSources.length} fetched</p>
           {liveDataBundle?.sourceCandidates?.length ? (
             <p className="mt-1 text-xs text-stone-600">{liveDataBundle.sourceCandidates.length} autonomous candidates discovered</p>
+          ) : null}
+          {evidenceSnapshot ? (
+            <p className="mt-1 text-xs text-stone-600">{factsExtracted} structured facts extracted</p>
           ) : null}
           {liveDataBundle?.providerStatuses.length ? (
             <ul className="mt-2 space-y-1 text-xs text-stone-600">

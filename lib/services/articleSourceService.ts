@@ -123,6 +123,17 @@ export function runSourceObjectEngine(
   const headings = extractedSections.map((section) => section.heading);
   const extractedKeyPoints = extractKeyPoints(bodyText, extractedSections);
   const extractedShepherdInsights = extractShepherdInsights(shepherdInterpretation).filter((item): item is string => Boolean(item));
+  const forbiddenFragments = [
+    "Short Introduction Direction",
+    "Pre-Match Summary Direction",
+    "Writing instruction",
+    "Use this section",
+    "Visible: ##",
+    "Output Schema",
+    "The writer should",
+    "This section should",
+    "Source check needed before publishing",
+  ];
   const retrievedContext = contextRetrievalService.loadQualitySamplesForStage("article_source", "article_draft");
   const sourceMap: SourceMap = {
     articleBriefUsed: Boolean(articleBrief),
@@ -145,10 +156,12 @@ export function runSourceObjectEngine(
 
   return {
     articleAudience: articleBrief?.audienceAngle ?? matchRecord.userInput.targetGeo,
+    articleTitle: title,
     articleMessage: extractedKeyPoints[0] ?? `${matchRecord.aiEnrichment.fixture}: ${matchRecord.aiEnrichment.contentAngle}`,
     articleTone: "football-native, analytical, responsible",
     bodyText,
     bodyHtml: articleInput.bodyText.includes("<") ? articleInput.bodyText : undefined,
+    contentMoment: articleBrief?.articleType ?? "BTG",
     createdAt: now(),
     extractedAngles: extractAngles(bodyText, matchRecord, shepherdInterpretation),
     extractedHooks: extractHooks(bodyText, matchRecord, articleBrief),
@@ -159,16 +172,30 @@ export function runSourceObjectEngine(
     extractedShepherdInsights,
     extractedStats: extractStats(bodyText),
     fileName: articleInput.fileName,
+    fixture: matchRecord.aiEnrichment.fixture,
+    forbiddenFragments,
     headings,
+    keyBattle: articleBrief?.keyBattle ?? matchRecord.aiEnrichment.keyBattle,
     linkedBriefId: articleBrief ? `brief-${articleBrief.matchId}` : undefined,
+    localisationAngle: articleBrief?.nigerianAfricanRelevance ?? matchRecord.aiEnrichment.africanNigerianRelevance,
+    mainAngle: articleBrief?.contentAngle ?? matchRecord.aiEnrichment.contentAngle,
     matchId: matchRecord.matchId,
     metaDescription: articleInput.metaDescription,
+    metaSummary: articleInput.metaDescription ?? extractedKeyPoints[0] ?? matchRecord.aiEnrichment.matchNarrative,
     qualityChecks: scanContent(bodyText),
+    responsibleNote: articleBrief?.responsibleLanguageGuidance ?? matchRecord.aiEnrichment.responsibleNote,
+    riskNotes: [
+      articleBrief?.whatCouldChangeTheRead ?? matchRecord.aiEnrichment.whatCouldChangeTheRead,
+      matchRecord.aiEnrichment.riskOrUncertaintyAngle,
+    ].filter(Boolean),
+    shepherdAngle: extractedShepherdInsights[0] ?? articleBrief?.shepherdSummary,
     sourceMap,
     sourceObjectId: `source-${matchRecord.matchId}-${Date.now()}`,
     sourceType: articleInput.sourceType,
+    topPicks: articleBrief?.shepherdMatchAngles ?? [],
     title,
     updatedAt: now(),
+    usableHooks: extractHooks(bodyText, matchRecord, articleBrief),
   };
 }
 
