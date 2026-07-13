@@ -28,6 +28,7 @@ export function LiveResearchPanel({
   const {
     aiIntelligenceBrief,
     error,
+    evidenceSnapshot,
     isLoading,
     liveDataBundle,
     refresh,
@@ -49,6 +50,13 @@ export function LiveResearchPanel({
           ? "fresh"
           : "unknown";
 
+  const intelligenceStatus = evidenceSnapshot?.status ?? (liveDataBundle ? "draft_only" : "unknown");
+  const statusTone =
+    intelligenceStatus === "verified" ? "green" :
+    intelligenceStatus === "source_grounded" ? "blue" :
+    intelligenceStatus === "blocked" ? "red" :
+    "amber";
+
   return (
     <section className="bk-panel rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
@@ -58,7 +66,10 @@ export function LiveResearchPanel({
             {liveDataBundle ? `Last checked ${new Date(liveDataBundle.createdAt).toLocaleString()}` : "No live source check has run yet."}
           </p>
         </div>
-        <StatusPill tone={freshnessTone(freshness)}>{freshness}</StatusPill>
+        <div className="flex flex-wrap justify-end gap-2">
+          <StatusPill tone={statusTone}>{intelligenceStatus.replaceAll("_", " ")}</StatusPill>
+          <StatusPill tone={freshnessTone(freshness)}>{freshness}</StatusPill>
+        </div>
       </div>
 
       {error ? (
@@ -69,6 +80,9 @@ export function LiveResearchPanel({
         <div className="rounded-md border border-stone-200 bg-stone-50 p-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Sources</p>
           <p className="mt-1 text-sm font-semibold text-stone-950">{liveDataBundle?.sources.length ?? 0} checked</p>
+          {liveDataBundle?.sourceCandidates?.length ? (
+            <p className="mt-1 text-xs text-stone-600">{liveDataBundle.sourceCandidates.length} autonomous candidates discovered</p>
+          ) : null}
           {liveDataBundle?.providerStatuses.length ? (
             <ul className="mt-2 space-y-1 text-xs text-stone-600">
               {liveDataBundle.providerStatuses.map((provider) => (
@@ -79,6 +93,18 @@ export function LiveResearchPanel({
             </ul>
           ) : null}
         </div>
+
+        {evidenceSnapshot ? (
+          <div className="rounded-md border border-stone-200 bg-white p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Verified facts</p>
+            <dl className="mt-2 grid grid-cols-2 gap-2 text-xs text-stone-700">
+              <div><dt className="font-semibold">Competition</dt><dd>{evidenceSnapshot.verifiedFacts.competition || "Needs check"}</dd></div>
+              <div><dt className="font-semibold">Round</dt><dd>{evidenceSnapshot.verifiedFacts.round || "Needs check"}</dd></div>
+              <div><dt className="font-semibold">Kickoff</dt><dd>{evidenceSnapshot.verifiedFacts.kickoffTime || "Needs check"}</dd></div>
+              <div><dt className="font-semibold">Venue</dt><dd>{evidenceSnapshot.verifiedFacts.venue || "Needs check"}</dd></div>
+            </dl>
+          </div>
+        ) : null}
 
         {aiIntelligenceBrief ? (
           <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3">
@@ -103,6 +129,20 @@ export function LiveResearchPanel({
             <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Missing facts</p>
             <ul className="mt-2 space-y-1 text-sm text-stone-700">
               {liveDataBundle.missingFacts.map((fact) => <li key={fact}>{fact}</li>)}
+            </ul>
+          </div>
+        ) : null}
+
+        {liveDataBundle?.sourceCandidates?.length ? (
+          <div className="rounded-md border border-stone-200 bg-white p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Discovered sources</p>
+            <ul className="mt-2 space-y-1 text-xs text-stone-700">
+              {liveDataBundle.sourceCandidates.slice(0, 5).map((source) => (
+                <li className="flex items-start justify-between gap-2" key={source.sourceId}>
+                  <span>{source.title}</span>
+                  <span className="shrink-0 text-stone-400">{source.robotsStatus}</span>
+                </li>
+              ))}
             </ul>
           </div>
         ) : null}

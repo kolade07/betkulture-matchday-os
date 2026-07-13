@@ -72,6 +72,7 @@ export type MatchRecord = {
   editedArticle?: EditedArticle;
   matchId: string;
   matchIntelligenceSnapshot?: MatchIntelligenceSnapshot;
+  evidenceSnapshots?: EvidenceSnapshot[];
   liveDataBundles?: LiveDataBundle[];
   aiIntelligenceBriefs?: AIIntelligenceBrief[];
   onlineResearchSnapshot?: OnlineResearchSnapshot;
@@ -389,6 +390,8 @@ export type SourceMap = {
   articleSourceObjectUsed: boolean;
   aiIntelligenceBriefId?: string;
   aiIntelligenceBriefUsed?: boolean;
+  evidenceSnapshotId?: string;
+  evidenceSnapshotUsed?: boolean;
   contextFilesUsed?: string[];
   confidence: "low" | "medium" | "high";
   confidenceScore?: number;
@@ -397,6 +400,11 @@ export type SourceMap = {
   liveDataBundleId?: string;
   liveResearchUsed?: boolean;
   liveSourcesUsed: string[];
+  scrapedSourcesUsed?: string[];
+  apiSourcesUsed?: string[];
+  manualSourcesUsed?: string[];
+  contextLeakageCheck?: ContextLeakageCheckResult;
+  qualityGateStatus?: string;
   matchEnrichmentUsed: boolean;
   matchId?: string;
   matchIntelligenceSnapshotUsed?: boolean;
@@ -443,10 +451,107 @@ export type LiveSource = {
   publisher: string;
   retrievedAt: string;
   sourceId: string;
-  sourceType: "official" | "data_provider" | "news" | "internal" | "user_provided";
+  sourceType: "official" | "data_provider" | "news" | "rss" | "sitemap" | "search_result" | "internal" | "user_provided";
   title: string;
   url: string;
   usedFor: string[];
+};
+
+export type SourceCandidate = {
+  allowedToFetch: boolean;
+  credibilityScore: number;
+  discoveredFrom: "search" | "rss" | "sitemap" | "configured_provider" | "official_registry" | "manual";
+  freshnessScore: number;
+  matchRelevanceScore: number;
+  paywalled: boolean;
+  publisher: string;
+  queryUsed: string;
+  reasonSelected: string;
+  requiresLogin: boolean;
+  retrievedAt: string;
+  robotsStatus: "allowed" | "disallowed" | "unknown";
+  selectedForExtraction: boolean;
+  sourceId: string;
+  sourceType: "official" | "data_provider" | "news" | "rss" | "sitemap" | "search_result" | "manual";
+  title: string;
+  url: string;
+};
+
+export type ExtractedSourceFacts = {
+  cards: string[];
+  competition: string;
+  confirmedLineups: string[];
+  date: string;
+  extraTime: boolean;
+  factsConfidence: number;
+  finalScore: string;
+  fixture: string;
+  goalscorers: string[];
+  injuries: string[];
+  keyEvents: string[];
+  kickoffTime: string;
+  managerQuotes: string[];
+  matchStatus: string;
+  penalties: boolean;
+  predictedLineups: string[];
+  recentForm: string[];
+  round: string;
+  sourceCandidateId: string;
+  sourceSummary: string;
+  suspensions: string[];
+  tacticalNotes: string[];
+  teamNews: string[];
+  venue: string;
+};
+
+export type EvidenceSnapshot = {
+  approvedAt?: string;
+  approvedByUser: boolean;
+  canGenerateDraftOnlyOutput: boolean;
+  canGeneratePublishableOutput: boolean;
+  evidenceId: string;
+  fixture: string;
+  lastRefreshedAt: string;
+  matchId: string;
+  missingFacts: string[];
+  shepherdSummary: {
+    strongestSignal: string;
+    marketView: string;
+    modelView: string;
+    valueGap: string;
+    interpretation: string;
+  };
+  sourceConflicts: LiveDataConflict[];
+  sourceSummaries: string[];
+  sources: LiveSource[];
+  status: "draft_only" | "source_grounded" | "verified" | "blocked";
+  teamContext: {
+    teamA: {
+      availabilityNotes: string[];
+      confirmedNotes: string[];
+      formNotes: string[];
+      name: string;
+      sourceBackedAngles: string[];
+      uncertainNotes: string[];
+    };
+    teamB: {
+      availabilityNotes: string[];
+      confirmedNotes: string[];
+      formNotes: string[];
+      name: string;
+      sourceBackedAngles: string[];
+      uncertainNotes: string[];
+    };
+  };
+  verifiedFacts: {
+    competition: string;
+    date: string;
+    kickoffTime: string;
+    round: string;
+    teamA: string;
+    teamB: string;
+    venue: string;
+  };
 };
 
 export type LiveDataConflict = {
@@ -483,6 +588,9 @@ export type LiveDataBundle = {
   providerStatuses: Array<{ provider: string; status: "available" | "missing_key" | "failed"; note: string }>;
   researchPurpose: ResearchPurpose;
   round: string;
+  evidenceSnapshot?: EvidenceSnapshot;
+  evidenceSnapshotId?: string;
+  sourceCandidates?: SourceCandidate[];
   sourceChecksNeeded: string[];
   sources: LiveSource[];
 };
@@ -503,9 +611,20 @@ export type AIIntelligenceBrief = {
   sourceChecksStillNeeded: string[];
   sourceConflicts: LiveDataConflict[];
   teamNewsImplications: string[];
+  formImplications?: string[];
+  mainEditorialAngle?: string;
+  tacticalImplications?: string[];
+  whatCanBeClaimed?: string[];
+  whatMustNotBeClaimed?: string[];
   uncertainFacts: string[];
   whatToAvoid: string[];
   workflowStage: ResearchPurpose;
+};
+
+export type ContextLeakageCheckResult = {
+  leakedPhrases: string[];
+  reason: string;
+  status: "pass" | "revise" | "block";
 };
 
 export type ResearchCacheEntry = {

@@ -58,10 +58,13 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       aiIntelligenceBrief,
+      evidenceSnapshot: liveDataBundle.evidenceSnapshot,
       liveDataBundle,
       qa: {
         btg_atg_separation: qualityGate.checks?.btgAtgSeparation ?? {},
         can_publish: Boolean(qualityGate.canPublish),
+        context_leakage: qualityGate.checks?.contextLeakage ?? {},
+        evidence_grounding: qualityGate.checks?.evidenceSnapshot ?? {},
         factual_gaps: qualityGate.checks?.factualGaps ?? {},
         internal_links: qualityGate.checks?.internalLinks ?? {},
         live_data_grounding: qualityGate.checks?.liveDataGrounding ?? {},

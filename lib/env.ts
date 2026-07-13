@@ -20,6 +20,8 @@ const serverEnvSchema = publicEnvSchema.extend({
   NEWS_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   OPENAI_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   RESEARCH_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+  RESEARCH_RSS_FEEDS: z.preprocess(emptyToUndefined, z.string().optional()),
+  RESEARCH_SITEMAPS: z.preprocess(emptyToUndefined, z.string().optional()),
   SOURCE_PROVIDER_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   SUPABASE_SERVICE_ROLE_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   SUPABASE_STORAGE_BUCKET: z.preprocess(
@@ -55,6 +57,8 @@ export function getServerEnv(): ServerEnv {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     RESEARCH_API_KEY: process.env.RESEARCH_API_KEY,
+    RESEARCH_RSS_FEEDS: process.env.RESEARCH_RSS_FEEDS,
+    RESEARCH_SITEMAPS: process.env.RESEARCH_SITEMAPS,
     SOURCE_PROVIDER_KEY: process.env.SOURCE_PROVIDER_KEY,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     SUPABASE_STORAGE_BUCKET: process.env.SUPABASE_STORAGE_BUCKET,

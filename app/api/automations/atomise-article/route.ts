@@ -74,6 +74,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       aiIntelligenceBrief,
+      evidenceSnapshot: liveDataBundle.evidenceSnapshot,
       liveDataBundle,
       result: assets,
     });

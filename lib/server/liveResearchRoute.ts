@@ -83,6 +83,7 @@ export async function createLiveResearchResponse(request: Request, defaultPurpos
     return NextResponse.json({
       aiIntelligenceBrief,
       contextFilesUsed: contextBundle.map((document) => document.path),
+      evidenceSnapshot: liveDataBundle.evidenceSnapshot,
       liveDataBundle,
       sourceMap,
     });

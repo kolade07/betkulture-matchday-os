@@ -60,11 +60,13 @@ function deterministicBrief(
       matchRecord.aiEnrichment.keyBattle,
       matchRecord.aiEnrichment.socialAngle,
     ]),
+    formImplications: liveDataBundle.liveData.currentForm,
     fixture: liveDataBundle.fixture,
     localisationNotes: compact([
       matchRecord.aiEnrichment.africanNigerianRelevance,
       matchRecord.aiEnrichment.communityAngle,
     ]),
+    mainEditorialAngle: matchRecord.aiEnrichment.contentAngle,
     matchId: matchRecord.matchId,
     recommendedOutputDirection: `${liveDataBundle.fixture} should be framed as sourced football context. Lead with ${matchRecord.aiEnrichment.contentAngle.toLowerCase()} and keep team-news uncertainty visible.`,
     responsibleLanguageNotes: [
@@ -76,8 +78,24 @@ function deterministicBrief(
     sourceChecksStillNeeded: sourceChecks,
     sourceConflicts: liveDataBundle.conflicts,
     teamNewsImplications: teamNews,
+    tacticalImplications: compact([
+      matchRecord.aiEnrichment.keyBattle,
+      matchRecord.aiEnrichment.whatCouldChangeTheRead,
+    ]),
     uncertainFacts: sourceChecks,
+    whatCanBeClaimed: compact([
+      ...confirmedFacts(matchRecord, liveDataBundle),
+      liveDataBundle.evidenceSnapshot?.status === "verified" ? "Evidence snapshot is verified for core fixture facts." : "",
+      liveDataBundle.evidenceSnapshot?.status === "source_grounded" ? "External sources support part of the match context, with checks still visible." : "",
+    ]),
+    whatMustNotBeClaimed: compact([
+      "Do not present draft-only intelligence as source-grounded.",
+      "Do not publish unresolved source conflicts.",
+      "Do not claim team news is confirmed unless it appears in the evidence snapshot.",
+      "Do not claim final score before official verification.",
+    ]),
     whatToAvoid: compact([
+      "Do not present draft-only intelligence as source-grounded.",
       "Do not claim final score before official verification.",
       "Do not turn Shepherd numbers into a prediction guarantee.",
       "Do not invent injuries, squads, current form, goalscorers, or tactical claims.",
@@ -108,12 +126,20 @@ export async function generateIntelligenceBrief({
 
   try {
     const prompt = [
-      "Create a concise BetKulture Matchday OS intelligence brief as strict JSON.",
-      "Never invent facts. Keep responsible language. Flag missing source checks.",
-      `Workflow stage: ${workflowStage}`,
+      "EVIDENCE SNAPSHOT",
+      JSON.stringify(liveDataBundle.evidenceSnapshot ?? liveDataBundle, null, 2),
+      "",
+      "AI INTELLIGENCE BRIEF",
+      JSON.stringify(fallback, null, 2),
+      "",
+      "OUTPUT RULES",
+      "Create strict JSON only. Never invent facts. Keep responsible language. Flag missing source checks.",
+      "Context files are constraints, not content sources. Do not copy headings, examples, schemas, labels, or instructions from context files into final outputs.",
+      `Context files retrieved: ${contextBundle.map((item) => item.path).join(", ")}`,
+      "",
+      "TASK",
+      `Refine the intelligence brief for workflow stage ${workflowStage}.`,
       `MatchRecord: ${JSON.stringify(matchRecord)}`,
-      `LiveDataBundle: ${JSON.stringify(liveDataBundle)}`,
-      `Context files: ${contextBundle.map((item) => item.path).join(", ")}`,
       `Return these fields: ${Object.keys(fallback).join(", ")}`,
     ].join("\n\n");
     const response = await aiClient.generateStructured<Partial<AIIntelligenceBrief>>({ prompt, temperature: 0.1 });

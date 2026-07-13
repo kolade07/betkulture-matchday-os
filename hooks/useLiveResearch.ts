@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import {
   updateMatchById,
   type AIIntelligenceBrief,
+  type EvidenceSnapshot,
   type LiveDataBundle,
   type MatchRecord,
   type ResearchPurpose,
@@ -13,6 +14,7 @@ import {
 type LiveResearchResponse = {
   aiIntelligenceBrief: AIIntelligenceBrief;
   contextFilesUsed: string[];
+  evidenceSnapshot?: EvidenceSnapshot;
   liveDataBundle: LiveDataBundle;
   sourceMap: SourceMap;
 };
@@ -77,6 +79,10 @@ export function useLiveResearch(matchRecord?: MatchRecord, defaultPurpose: Resea
           result.aiIntelligenceBrief,
           ...(matchRecord.aiIntelligenceBriefs ?? []).filter((brief) => brief.briefId !== result.aiIntelligenceBrief.briefId),
         ].slice(0, 12),
+        evidenceSnapshots: result.evidenceSnapshot ? [
+          result.evidenceSnapshot,
+          ...(matchRecord.evidenceSnapshots ?? []).filter((snapshot) => snapshot.evidenceId !== result.evidenceSnapshot?.evidenceId),
+        ].slice(0, 12) : matchRecord.evidenceSnapshots,
         liveDataBundles: [
           result.liveDataBundle,
           ...(matchRecord.liveDataBundles ?? []).filter((bundle) => bundle.bundleId !== result.liveDataBundle.bundleId),
@@ -94,6 +100,7 @@ export function useLiveResearch(matchRecord?: MatchRecord, defaultPurpose: Resea
   return {
     aiIntelligenceBrief: latest?.aiIntelligenceBrief ?? persistedBrief,
     error,
+    evidenceSnapshot: latest?.evidenceSnapshot ?? persistedBundle?.evidenceSnapshot ?? matchRecord?.evidenceSnapshots?.at(-1),
     isLoading,
     latest,
     liveDataBundle: latest?.liveDataBundle ?? persistedBundle,

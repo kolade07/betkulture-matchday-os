@@ -7,6 +7,7 @@ import type {
   ResearchPurpose,
 } from "@/lib/masterWorkflow";
 import type { DiscoveredSource } from "@/lib/services/sourceDiscoveryService";
+import { autonomousResearchService } from "@/lib/services/autonomousResearchService";
 import { fixtureVerificationService } from "@/lib/services/fixtureVerificationService";
 import { matchDataProviderService } from "@/lib/services/matchDataProviderService";
 import { researchCacheService } from "@/lib/services/researchCacheService";
@@ -133,68 +134,10 @@ function createResearchSummary(liveDataBundle: LiveDataBundle) {
 }
 
 export async function runLiveResearch(matchRecord: MatchRecord, researchPurpose: ResearchPurpose, options: { forceRefresh?: boolean } = {}) {
-  const cached = options.forceRefresh ? undefined : researchCacheService.getCachedResearch(matchRecord.matchId, researchPurpose);
-  if (cached) return cached.result;
-
-  const discovered = sourceDiscoveryService.discoverSources(matchRecord, researchPurpose);
-  const provider = await matchDataProviderService.fetchConfiguredProviderData(matchRecord, researchPurpose);
-  const internalSources = discovered.map((source) => liveSourceFromDiscovered(source, researchPurpose));
-  const providerSources = provider.sources.map((source) => ({
-    ...source,
-    credibilityStatus: sourceValidationService.validateSourceCredibility(source),
-    freshnessStatus: sourceValidationService.validateSourceFreshness(source, researchPurpose),
-  }));
-  const sources = [...internalSources, ...providerSources];
-  const normalized = normalizeLiveData(matchRecord, discovered, provider.data);
-  const bundleDraft: LiveDataBundle = {
-    bundleId: bundleId(matchRecord.matchId, researchPurpose),
-    competition: matchRecord.userInput.tournament,
-    confidence: 0,
-    conflicts: [],
-    createdAt: now(),
-    fixture: normalized.providerFixture || matchRecord.aiEnrichment.fixture,
-    liveData: {
-      currentForm: normalized.currentForm,
-      extraTime: normalized.extraTime,
-      finalScore: normalized.finalScore,
-      goalscorers: normalized.goalscorers,
-      injuries: normalized.injuries,
-      kickoffTime: normalized.kickoffTime,
-      matchEvents: normalized.matchEvents,
-      matchStatus: normalized.matchStatus,
-      officialSquads: normalized.officialSquads,
-      penalties: normalized.penalties,
-      suspensions: normalized.suspensions,
-      teamNews: normalized.teamNews,
-      venue: normalized.venue,
-    },
-    matchId: matchRecord.matchId,
-    missingFacts: [],
-    providerStatuses: provider.providerStatuses,
-    researchPurpose,
-    round: matchRecord.userInput.round,
-    sourceChecksNeeded: [],
-    sources,
-  };
-  const conflicts = fixtureVerificationService.detectFactualConflicts(matchRecord, bundleDraft);
-  const missingFacts = missingFactsForPurpose(researchPurpose, bundleDraft);
-  const sourceChecksNeeded = Array.from(new Set([
-    ...missingFacts,
-    ...conflicts.map((conflict) => `Resolve ${conflict.field} conflict before publishing`),
-    ...provider.providerStatuses
-      .filter((status) => status.status !== "available")
-      .map((status) => `${status.provider}: ${status.note}`),
-  ]));
-  const bundle: LiveDataBundle = {
-    ...bundleDraft,
-    confidence: confidenceForBundle(sources, missingFacts, conflicts),
-    conflicts,
-    missingFacts,
-    sourceChecksNeeded,
-  };
-
-  researchCacheService.cacheResearchResult(matchRecord.matchId, researchPurpose, bundle);
-  return bundle;
+  const result = await autonomousResearchService.runAutonomousMatchResearch(matchRecord, researchPurpose, {
+    forceRefresh: options.forceRefresh,
+  });
+  return result.liveDataBundle;
 }
 
 export function attachResearchToPrompt(prompt: string, liveDataBundle: LiveDataBundle, aiIntelligenceBrief?: { recommendedOutputDirection?: string }) {

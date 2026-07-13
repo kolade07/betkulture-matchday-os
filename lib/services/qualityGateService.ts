@@ -18,6 +18,7 @@ import { variationGuardService } from "@/lib/services/variationGuardService";
 import { sourceGroundingService } from "@/lib/services/sourceGroundingService";
 import { factualGapService } from "@/lib/services/factualGapService";
 import { sourceValidationService } from "@/lib/services/sourceValidationService";
+import { contextLeakageChecker } from "@/lib/services/contextLeakageChecker";
 
 function checkAgainstNegativeExamples(text: string) {
   const patterns = [/sure win/i, /banker/i, /guaranteed profit/i, /stake everything/i, /cannot lose/i, /must-win/i];
@@ -108,6 +109,7 @@ function gradeOutputWithRubric(text: string, sourceMap: SourceMap, matchRecord?:
   }) : undefined;
   const sourceGrounding = matchRecord ? sourceGroundingService.checkSourceGrounding(text, matchRecord, sourceMap) : undefined;
   const factualGaps = matchRecord ? factualGapService.detectFactualGaps(matchRecord) : [];
+  const contextLeakage = contextLeakageChecker.checkContextLeakage(text);
   const issues = [
     ...grounding.issues,
     ...scan.blockedPhrases.map((phrase) => `Blocked phrase: ${phrase}`),
@@ -118,9 +120,10 @@ function gradeOutputWithRubric(text: string, sourceMap: SourceMap, matchRecord?:
     ...negative.issues,
     ...(variation?.recommendedVariationFixes ?? []),
     ...(sourceGrounding?.issues ?? []),
+    ...contextLeakage.leakedPhrases.map((phrase) => `Context leakage: ${phrase}`),
   ];
   const score = Math.max(0, grounding.score - issues.length * 6);
-  const status = scan.status === "fail" || variation?.status === "block" ? "block" : issues.length > 0 || variation?.status === "revise" || factualGaps.length > 0 ? "revise" : "pass";
+  const status = scan.status === "fail" || variation?.status === "block" || contextLeakage.status === "block" ? "block" : issues.length > 0 || variation?.status === "revise" || factualGaps.length > 0 ? "revise" : "pass";
   return {
     canPublish: status === "pass",
     canSave: status !== "block",
@@ -129,6 +132,7 @@ function gradeOutputWithRubric(text: string, sourceMap: SourceMap, matchRecord?:
       bannedPhrases: scan.blockedPhrases,
       factualGaps,
       genericOutput: originality,
+      contextLeakage,
       localRelevance: matchRecord?.matchIntelligenceSnapshot?.localAudienceContext,
       onlineResearchGrounding: matchRecord?.onlineResearchSnapshot ? "present" : "missing",
       pressureCtas: scan.pressureCtas,
@@ -237,21 +241,24 @@ export const qualityGateService = {
       ...(aiIntelligenceBrief?.sourceChecksStillNeeded.map((item) => `Source check still needed: ${item}`) ?? []),
     ].filter(Boolean);
     const issues = [...rubric.issues, ...liveGrounding.issues, ...intelligenceIssues];
-    const status = issues.some((issue) => /stale|conflict|blocked phrase|pressure cta|Live research was not used/i.test(issue))
+    const status = issues.some((issue) => /stale|conflict|blocked phrase|pressure cta|context leakage|Live research was not used/i.test(issue))
       ? "block"
       : issues.length
         ? "revise"
         : "pass";
     const score = Math.max(0, Math.min(rubric.score, liveGrounding.score) - intelligenceIssues.length * 8);
+    const evidenceStatus = liveDataBundle?.evidenceSnapshot?.status;
+    const publishableEvidence = evidenceStatus === "source_grounded" || evidenceStatus === "verified";
 
     return {
-      canPublish: status === "pass" && Boolean(sourceMap.liveResearchUsed && sourceMap.aiIntelligenceBriefUsed),
+      canPublish: status === "pass" && publishableEvidence && Boolean(sourceMap.liveResearchUsed && sourceMap.aiIntelligenceBriefUsed),
       canSave: status !== "block",
       canSendToQA: status !== "block",
       checks: {
         ...rubric.checks,
         aiIntelligenceBrief,
         liveDataGrounding: liveGrounding,
+        evidenceSnapshot: liveDataBundle?.evidenceSnapshot,
         sourceFreshness: liveDataBundle ? sourceValidationService.summarizeFreshness(liveDataBundle.sources) : sourceMap.sourceFreshnessStatus,
       },
       issues,

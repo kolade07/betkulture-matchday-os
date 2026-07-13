@@ -22,7 +22,7 @@ export function validateSourceCredibility(source: Pick<LiveSource, "publisher" |
   if (source.sourceType === "internal") return "high";
   if (source.sourceType === "user_provided") return "medium";
   if (/fifa|football-data|federation|official|club|team/i.test(`${source.publisher} ${source.url}`)) return "high";
-  if (source.sourceType === "news") return "medium";
+  if (source.sourceType === "news" || source.sourceType === "rss" || source.sourceType === "sitemap" || source.sourceType === "search_result") return "medium";
   return "unknown";
 }
 
