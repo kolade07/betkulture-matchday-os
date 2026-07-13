@@ -1447,17 +1447,17 @@ export function generateArticleDraft(matchRecord: MatchRecord, shepherdData?: Sh
   const sections = [
     {
       id: "intro",
-      heading: "Short Introduction",
-      body: `${fixture} is best treated as match context, not a certainty story. The useful read is how ${matchRecord.aiEnrichment.contentAngle.toLowerCase()}`,
+      heading: "Opening Read",
+      body: `${fixture} should open as a football intelligence story, not a certainty story. The useful read is how ${matchRecord.aiEnrichment.contentAngle} shapes the first layer of interpretation while team news, tempo, and match state remain live variables.`,
     },
     {
       id: "match-info",
-      heading: "Match Info Table",
+      heading: "Match Frame",
       body: `${matchRecord.userInput.tournament}, ${matchRecord.userInput.round}. Kickoff: ${matchRecord.userInput.matchDate} ${matchRecord.userInput.kickoffTime}. Venue: ${matchRecord.userInput.venue}.`,
     },
     {
       id: "summary",
-      heading: "Pre-Match Summary",
+      heading: "Match Context",
       body: matchRecord.aiEnrichment.audienceDemand,
     },
     {
@@ -1478,7 +1478,7 @@ export function generateArticleDraft(matchRecord: MatchRecord, shepherdData?: Sh
     },
     {
       id: "angles",
-      heading: "BetKulture Top Picks or Educational Market Angles",
+      heading: "Betting IQ Angle",
       body: shepherdData?.matchSummary
         ? `${matchRecord.aiEnrichment.bettingIqConcept}: use ${shepherdData.matchSummary.strongestSignal} as an educational Shepherd angle, with ${shepherdData.matchSummary.mainValueGap} as context rather than a pick guarantee.`
         : `${matchRecord.aiEnrichment.bettingIqConcept}: this should be explained as educational football intelligence, not a pick guarantee.`,
@@ -1504,7 +1504,7 @@ export function generateArticleDraft(matchRecord: MatchRecord, shepherdData?: Sh
     },
     {
       id: "links",
-      heading: "Internal Link Placeholders",
+      heading: "Useful Internal Reads",
       body: matchRecord.aiEnrichment.internalLinkTargets.map((link) => `${link.label}: ${link.url}`).join("\n"),
     },
   ];
@@ -1518,7 +1518,7 @@ export function generateArticleDraft(matchRecord: MatchRecord, shepherdData?: Sh
     sections,
     slug,
     status: "generated" as const,
-    title: `${fixture}: Betting IQ Match Context Before Kickoff`,
+    title: `${fixture}: Match Context, Shepherd Signals, and What Could Change`,
     updatedAt: now(),
   };
   return {
@@ -1570,16 +1570,16 @@ export function generateArticleBrief(matchRecord: MatchRecord, shepherdData?: Sh
     "venue and kickoff time",
   ];
   const outline = [
-    "Short Introduction",
-    "Match Info",
-    "Pre-Match Summary",
+    "Opening Read",
+    "Match Frame",
+    "Match Context",
     "Key Battle",
     "Shepherd Match Angles",
-    "Educational Market Angles",
+    "Betting IQ Angle",
     "What Could Change The Read?",
     "Betting IQ Lesson",
     "Responsible Note",
-    "Internal Link Placeholders",
+    "Useful Internal Reads",
   ];
   const sectionInstructions = outline.map((heading, index) => {
     const baseKeywords = [primaryKeyword, secondaryKeywords[index % secondaryKeywords.length], ...semanticKeywords.slice(index % 4, index % 4 + 2)];
@@ -1591,16 +1591,16 @@ export function generateArticleBrief(matchRecord: MatchRecord, shepherdData?: Sh
       ? ["risk notes", "team news", "match state"]
       : ["fixture", "match context"];
     const purposeByHeading: Record<string, string> = {
-      "Short Introduction": `Introduce ${fixture} as a football intelligence read with uncertainty visible.`,
-      "Match Info": "Give readers the factual match frame before any interpretation.",
-      "Pre-Match Summary": "Explain why this fixture matters for the target audience and content plan.",
+      "Opening Read": `Introduce ${fixture} as a football intelligence read with uncertainty visible.`,
+      "Match Frame": "Give readers the factual match frame before any interpretation.",
+      "Match Context": "Explain why this fixture matters for the target audience and content plan.",
       "Key Battle": "Translate the main tactical or perception battle into plain football language.",
       "Shepherd Match Angles": "Explain what the Shepherd interpretation suggests without presenting it as certainty.",
-      "Educational Market Angles": "Show how market view, event outcome, and value gap can teach probability thinking.",
+      "Betting IQ Angle": "Show how market view, event outcome, and value gap can teach probability thinking.",
       "What Could Change The Read?": "List the match-context variables that could alter the interpretation.",
       "Betting IQ Lesson": "Teach the reader how to separate a signal from a prediction.",
       "Responsible Note": "Close with responsible-use language and no-guarantee framing.",
-      "Internal Link Placeholders": "Give editors internal link targets for CMS placement.",
+      "Useful Internal Reads": "Give readers internal paths into related BetKulture context.",
     };
 
     return {
@@ -1609,12 +1609,12 @@ export function generateArticleBrief(matchRecord: MatchRecord, shepherdData?: Sh
       keywordsToUse: Array.from(new Set(baseKeywords)),
       purpose: purposeByHeading[heading],
       shepherdDataToReference: shepherdReferences,
-      suggestedWordCount: heading === "Shepherd Match Angles" ? 130 : heading === "Short Introduction" ? 70 : 85,
+      suggestedWordCount: heading === "Shepherd Match Angles" ? 130 : heading === "Opening Read" ? 90 : 95,
       toneGuidance: "Clear, football-native, analytical, and responsible. No tipster energy.",
       writingInstructions:
         heading === "Shepherd Match Angles"
           ? `Use the organised Shepherd table for ${fixture}. Explain that ${strongestSignal} is the strongest signal, compare it with highest market view (${highestMarketView}), and use ${biggestValueGap} as an editorial angle. Keep the language educational. Avoid saying the signal predicts the result. Mention team news and match state as factors that can change the reading.`
-          : `Write this section for ${fixture} using the saved match record, target geo ${matchRecord.userInput.targetGeo}, and BetKulture responsible tone. Keep the copy specific to ${matchRecord.userInput.teamA} vs ${matchRecord.userInput.teamB}, avoid generic filler, and mark any unverified facts as source checks.`,
+          : `Use the saved match record, target geo ${matchRecord.userInput.targetGeo}, and BetKulture responsible tone. Keep the copy specific to ${matchRecord.userInput.teamA} vs ${matchRecord.userInput.teamB}, avoid generic filler, and flag unverified facts in natural editor notes.`,
     };
   });
 

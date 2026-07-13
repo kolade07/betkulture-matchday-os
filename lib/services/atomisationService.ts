@@ -48,13 +48,18 @@ function clampVersionCount(value: number) {
 }
 
 function sourceSummary(source: ArticleSourceObject, brief?: ArticleBrief) {
-  const keyPoints = source.extractedKeyPoints?.length ? source.extractedKeyPoints : source.extractedSections.map((section) => `${section.heading}: ${section.body.slice(0, 140)}`);
+  const cleanPoint = (value: string) => value
+    .replace(/^(Opening Read|Match Frame|Match Context|Key Battle|Shepherd Match Angles|Betting IQ Angle|What Could Change The Read\\?|Betting IQ Lesson|Responsible Note|Useful Internal Reads):\\s*/i, "")
+    .trim();
+  const keyPoints = source.extractedKeyPoints?.length
+    ? source.extractedKeyPoints.map(cleanPoint)
+    : source.extractedSections.map((section) => cleanPoint(`${section.heading}: ${section.body.slice(0, 180)}`));
   return {
-    hooks: source.extractedHooks?.length ? source.extractedHooks : keyPoints.slice(0, 3),
+    hooks: source.usableHooks?.length ? source.usableHooks : source.extractedHooks?.length ? source.extractedHooks : keyPoints.slice(0, 3),
     keyPoints: keyPoints.slice(0, 8),
-    message: source.articleMessage || keyPoints[0] || brief?.contentAngle || source.title,
+    message: source.mainAngle || source.articleMessage || keyPoints[0] || brief?.contentAngle || source.title,
     sections: source.extractedSections.slice(0, 8),
-    shepherd: source.extractedShepherdInsights?.length ? source.extractedShepherdInsights : brief?.keyDataPoints ?? [],
+    shepherd: source.shepherdAngle ? [source.shepherdAngle] : source.extractedShepherdInsights?.length ? source.extractedShepherdInsights : brief?.keyDataPoints ?? [],
   };
 }
 
@@ -78,14 +83,16 @@ function articleAngle(input: AtomisationInput, version: number) {
 function createThread(input: AtomisationInput, version: number) {
   const angle = articleAngle(input, version);
   const fixture = input.matchRecord.aiEnrichment.fixture;
+  const responsible = input.articleSourceObject.responsibleNote || input.matchRecord.aiEnrichment.responsibleNote;
   const posts = [
     `${fixture}: ${short(angle.hook, 190)}`,
     `The article’s main read: ${short(angle.message, 210)}`,
     `Shepherd layer: ${short(angle.shepherd, 210)}`,
     `Key battle: ${short(input.articleBrief?.keyBattle || input.matchRecord.aiEnrichment.keyBattle, 210)}`,
     `What changes the read: ${short(input.articleBrief?.whatCouldChangeTheRead || input.matchRecord.aiEnrichment.whatCouldChangeTheRead, 210)}`,
+    `Responsible read: ${short(responsible, 210)}`,
     `Discussion point: which part of ${fixture} feels most fragile once team news and match state enter the picture?`,
-  ].slice(0, 6).map((text, index) => ({ number: index + 1, text }));
+  ].slice(0, 7).map((text, index) => ({ number: index + 1, text }));
   return {
     body: posts.map((post) => `${post.number}/ ${post.text}`).join("\n\n"),
     structuredContent: {
@@ -130,7 +137,7 @@ function createVideoScript(input: AtomisationInput, version: number) {
     { voiceover: short(angle.message, 150), onScreenText: "The article’s main read", visualDirection: "Cut to article highlights." },
     { voiceover: short(angle.shepherd, 150), onScreenText: "Shepherd signal", visualDirection: "Simple signal graphic, no odds board." },
     { voiceover: short(input.articleBrief?.whatCouldChangeTheRead || input.matchRecord.aiEnrichment.whatCouldChangeTheRead, 150), onScreenText: "What can change it?", visualDirection: "Team-news and tempo checklist." },
-    { voiceover: "Treat it as context, not certainty. Read the full match breakdown before drawing conclusions.", onScreenText: "Context, not certainty", visualDirection: "Responsible end card." },
+    { voiceover: `${input.matchRecord.aiEnrichment.responsibleNote} Read the full match breakdown before drawing conclusions.`, onScreenText: "18+ only. No guarantees.", visualDirection: "Responsible end card." },
   ].map((scene, index) => ({ ...scene, sceneNumber: index + 1 }));
   return {
     body: scenes.map((scene) => `${scene.sceneNumber}. ${scene.voiceover} [${scene.onScreenText}]`).join("\n"),
@@ -161,7 +168,7 @@ function createCaption(input: AtomisationInput, version: number) {
     : input.platform === "Facebook"
     ? "This one is worth a proper match discussion."
     : "The strongest point from the article is not a result call. It is the match context.";
-  const body = `${platformLead}\n\n${fixture}: ${short(angle.message, 260)}\n\nShepherd angle: ${short(angle.shepherd, 220)}\n\nWhat to watch: ${short(input.articleBrief?.whatCouldChangeTheRead || input.matchRecord.aiEnrichment.whatCouldChangeTheRead, 220)}`;
+  const body = `${platformLead}\n\n${fixture}: ${short(angle.message, 260)}\n\nShepherd angle: ${short(angle.shepherd, 220)}\n\nWhat to watch: ${short(input.articleBrief?.whatCouldChangeTheRead || input.matchRecord.aiEnrichment.whatCouldChangeTheRead, 220)}\n\n${input.matchRecord.aiEnrichment.responsibleNote}`;
   return {
     body,
     structuredContent: {
@@ -181,7 +188,7 @@ function createCommunityPrompt(input: AtomisationInput, version: number) {
   const context = `${short(angle.message, 180)} Shepherd note: ${short(angle.shepherd, 150)}`;
   const discussionQuestion = `What changes your read more: team news, tempo, or the ${input.articleBrief?.biggestValueGap ?? "main value gap"}?`;
   return {
-    body: `${prompt}\n\n${context}\n\n${discussionQuestion}`,
+    body: `${prompt}\n\n${context}\n\n${discussionQuestion}\n\n${input.matchRecord.aiEnrichment.responsibleNote}`,
     structuredContent: {
       context,
       discussionQuestion,
@@ -199,7 +206,7 @@ function createGraphicsBrief(input: AtomisationInput, version: number) {
   const cardHeadline = version % 2 === 0 ? `What changes ${fixture}?` : `${input.articleBrief?.strongestSignal ?? "Signal"} is the angle`;
   const supportingText = short(`${angle.message} ${angle.shepherd}`, 180);
   return {
-    body: `${cardHeadline}\n${supportingText}\nLayout: split fixture header, Shepherd insight, what-could-change footer.`,
+    body: `${cardHeadline}\n${supportingText}\nLayout: split fixture header, Shepherd insight, what-could-change footer.\nResponsible footer: ${input.matchRecord.aiEnrichment.responsibleNote}`,
     graphicsGuide: {
       altText: `${fixture} article graphic summarising ${cardHeadline}`,
       assetType: "social graphic",

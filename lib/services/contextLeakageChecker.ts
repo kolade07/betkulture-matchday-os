@@ -20,9 +20,21 @@ const leakedPhrases = [
   "The writer should",
 ];
 
+const preciseLeakagePatterns = [
+  { label: "Visible: ##", pattern: /Visible:\s*##/i },
+  { label: "## Short Introduction", pattern: /(^|\n)## Short Introduction(\n|$)/i },
+  { label: "## Shepherd Match Angles", pattern: /(^|\n)## Shepherd Match Angles(\n|$)/i },
+];
+
 export function detectContextLeakage(text: string): ContextLeakageCheckResult {
   const lower = text.toLowerCase();
-  const matches = leakedPhrases.filter((phrase) => lower.includes(phrase.toLowerCase()));
+  const fuzzyMatches = leakedPhrases
+    .filter((phrase) => !phrase.startsWith("##") && phrase !== "Visible: ##")
+    .filter((phrase) => lower.includes(phrase.toLowerCase()));
+  const preciseMatches = preciseLeakagePatterns
+    .filter(({ pattern }) => pattern.test(text))
+    .map(({ label }) => label);
+  const matches = [...fuzzyMatches, ...preciseMatches];
   const status = matches.some((phrase) => /output schema|visible: ##|context files are constraints|regeneration instruction/i.test(phrase))
     ? "block"
     : matches.length

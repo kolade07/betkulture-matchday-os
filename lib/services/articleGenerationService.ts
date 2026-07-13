@@ -48,21 +48,21 @@ function buildSectionBody(brief: ArticleBrief, matchRecord: MatchRecord, heading
     ? shepherdRows.map((row) => `${row.outcome} shows ${row.eventOutcome} event outcome, ${row.marketView} market view, and ${row.valueGap} value gap`).join("; ")
     : brief.shepherdSummary;
   const verifyLine = instruction?.factsToVerify.length
-    ? `Before publishing, verify ${instruction.factsToVerify.join(", ")}.`
-    : "Before publishing, verify team news and match context.";
+    ? `Keep ${instruction.factsToVerify.join(", ")} in the editor's final check list.`
+    : "Keep team news and match context in the editor's final check list.";
 
   switch (heading) {
-    case "Short Introduction":
-      return `${brief.fixture} is a match context story, not a certainty story. The useful read is how ${brief.contentAngle.toLowerCase()} For readers in ${matchRecord.userInput.targetGeo}, the angle is to understand what the Shepherd signal suggests, where the market view may differ, and which football details still need confirmation.`;
-    case "Match Info":
-      return `${brief.fixture} is listed for ${matchRecord.userInput.tournament}, ${matchRecord.userInput.round}. Kickoff is ${matchRecord.userInput.matchDate} at ${matchRecord.userInput.kickoffTime}, with ${matchRecord.userInput.venue} as the venue. ${verifyLine}`;
-    case "Pre-Match Summary":
+    case "Opening Read":
+      return `${brief.fixture} is a match context story, not a certainty story. The useful read is how ${brief.contentAngle} connects with the Shepherd signal and the football variables still moving around the fixture. For readers in ${matchRecord.userInput.targetGeo}, the value is not a result call; it is a clearer way to read uncertainty before kickoff.`;
+    case "Match Frame":
+      return `${brief.fixture} sits inside ${matchRecord.userInput.tournament}, ${matchRecord.userInput.round}. The listed kickoff is ${matchRecord.userInput.matchDate} at ${matchRecord.userInput.kickoffTime}, with ${matchRecord.userInput.venue} as the venue. ${verifyLine}`;
+    case "Match Context":
       return `${brief.audienceAngle} The preview should frame ${matchRecord.userInput.teamA} vs ${matchRecord.userInput.teamB} through current match context, audience relevance, and the way public perception can lean toward reputation before the football details are checked.`;
     case "Key Battle":
       return `${brief.keyBattle || brief.keyBattleGuidance} The key battle should connect team shape, tempo, and the strongest Shepherd signal (${brief.strongestSignal}) without turning that signal into a prediction.`;
     case "Shepherd Match Angles":
       return `The organised Shepherd table points to ${brief.strongestSignal} as the strongest signal, while ${brief.highestMarketView} carries the highest market view. ${shepherdLine}. This gives the writer a clear editorial path: explain the gap between event outcome, market view, and match-state risk in plain football language.`;
-    case "Educational Market Angles":
+    case "Betting IQ Angle":
       return `${brief.bettingIqConcept} is the education layer here. The article should use ${brief.biggestValueGap} to show how a value gap can create a discussion point, not a guarantee. Readers should understand the difference between a probability signal, market perception, and what actually happens after kickoff.`;
     case "What Could Change The Read?":
       return `${brief.whatCouldChangeTheRead} Team news, tactical setup, rotations, weather, venue conditions, early tempo, and match state can all change how the Shepherd read should be interpreted. ${verifyLine}`;
@@ -70,10 +70,10 @@ function buildSectionBody(brief: ArticleBrief, matchRecord: MatchRecord, heading
       return `The Betting IQ lesson is simple: a signal is not a result. ${brief.fixture} should help readers separate probability from prediction, especially when Shepherd event outcome, market view, and public perception are pulling in different directions.`;
     case "Responsible Note":
       return brief.responsibleLanguageGuidance;
-    case "Internal Link Placeholders":
-      return brief.internalLinkTargets.map((link) => `${link.label}: ${link.url}${link.reason ? ` (${link.reason})` : ""}`).join("\n");
+    case "Useful Internal Reads":
+      return brief.internalLinkTargets.map((link) => `${link.label}: ${link.reason ? `${link.reason} ` : ""}Open ${link.url} for supporting context.`).join("\n");
     default:
-      return `${instruction?.writingInstructions ?? "Write this section from the saved brief."} Use ${instruction?.keywordsToUse.join(", ") ?? brief.primaryKeyword} naturally, keep the tone responsible, and avoid generic filler.`;
+      return `${instruction?.purpose ?? "Develop this section from the saved brief."} Use ${instruction?.keywordsToUse.slice(0, 3).join(", ") ?? brief.primaryKeyword} naturally, keep the tone responsible, and stay specific to the football context.`;
   }
 }
 

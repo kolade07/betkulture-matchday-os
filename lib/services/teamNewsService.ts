@@ -8,7 +8,7 @@ export function summarizeTeamNews(bundle: LiveDataBundle) {
   ];
 
   if (notes.length) return notes;
-  return ["Source check needed before publishing team-news claims."];
+  return ["Team-news claims are not yet source-confirmed; keep availability language cautious until a fresh source is attached."];
 }
 
 export function teamNewsMayAffectRead(bundle: LiveDataBundle) {
