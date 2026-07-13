@@ -28,6 +28,10 @@ function now() {
   return new Date().toISOString();
 }
 
+function compact(values: string[]) {
+  return values.map((value) => value.trim()).filter(Boolean);
+}
+
 function bundleId(matchId: string, researchPurpose: ResearchPurpose) {
   return `live-${matchId}-${researchPurpose}-${Date.now()}`;
 }
@@ -100,6 +104,30 @@ function extractedNotes(facts: ExtractedSourceFacts[], key: ExtractedNoteKey): s
   }))).slice(0, 8);
 }
 
+function stringArrayFromProvider(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => typeof item === "string" && item.trim() ? [item.trim()] : []);
+}
+
+function apiFootballFixture(providerData: Record<string, unknown>) {
+  const fixture = providerData.apiFootballFixture;
+  return typeof fixture === "object" && fixture ? fixture as Record<string, unknown> : undefined;
+}
+
+function nestedRecord(value: unknown) {
+  return typeof value === "object" && value ? value as Record<string, unknown> : undefined;
+}
+
+function nestedString(record: Record<string, unknown> | undefined, key: string) {
+  const value = record?.[key];
+  return typeof value === "string" ? value : "";
+}
+
+function nestedNumber(record: Record<string, unknown> | undefined, key: string) {
+  const value = record?.[key];
+  return typeof value === "number" ? value : undefined;
+}
+
 function normalizeLiveData(matchRecord: MatchRecord, discovered: DiscoveredSource[], extractedFacts: ExtractedSourceFacts[], providerData: Record<string, unknown>): {
   currentForm: string[];
   extraTime: boolean;
@@ -117,6 +145,19 @@ function normalizeLiveData(matchRecord: MatchRecord, discovered: DiscoveredSourc
   venue: string;
 } {
   const providerMatch = providerData.footballDataMatch as Record<string, unknown> | undefined;
+  const apiFixture = apiFootballFixture(providerData);
+  const apiFixtureMeta = nestedRecord(apiFixture?.fixture);
+  const apiFixtureVenue = nestedRecord(apiFixtureMeta?.venue);
+  const apiFixtureStatus = nestedRecord(apiFixtureMeta?.status);
+  const apiLeague = nestedRecord(apiFixture?.league);
+  const apiTeams = nestedRecord(apiFixture?.teams);
+  const apiHomeTeam = nestedRecord(apiTeams?.home);
+  const apiAwayTeam = nestedRecord(apiTeams?.away);
+  const apiGoals = nestedRecord(apiFixture?.goals);
+  const apiScore = nestedRecord(apiFixture?.score);
+  const apiFullTime = nestedRecord(apiScore?.fulltime);
+  const apiExtraTime = nestedRecord(apiScore?.extratime);
+  const apiPenalty = nestedRecord(apiScore?.penalty);
   const homeTeam = typeof providerMatch?.homeTeam === "object" && providerMatch.homeTeam ? String((providerMatch.homeTeam as Record<string, unknown>).name ?? "") : "";
   const awayTeam = typeof providerMatch?.awayTeam === "object" && providerMatch.awayTeam ? String((providerMatch.awayTeam as Record<string, unknown>).name ?? "") : "";
   const score = typeof providerMatch?.score === "object" && providerMatch.score ? providerMatch.score as Record<string, unknown> : undefined;
@@ -125,25 +166,46 @@ function normalizeLiveData(matchRecord: MatchRecord, discovered: DiscoveredSourc
   const status = typeof providerMatch?.status === "string" ? providerMatch.status : "";
   const sourceText = discovered.map((source) => source.text ?? "").join("\n");
   const best = [...extractedFacts].sort((a, b) => b.factsConfidence - a.factsConfidence)[0];
-  const finalScore = fullTime?.home !== undefined && fullTime?.away !== undefined
+  const apiFullTimeScore = apiFullTime?.home !== undefined && apiFullTime?.away !== undefined && apiFullTime.home !== null && apiFullTime.away !== null
+    ? `${String(apiFullTime.home)}-${String(apiFullTime.away)}`
+    : "";
+  const apiGoalScore = nestedNumber(apiGoals, "home") !== undefined && nestedNumber(apiGoals, "away") !== undefined
+    ? `${String(nestedNumber(apiGoals, "home"))}-${String(nestedNumber(apiGoals, "away"))}`
+    : "";
+  const finalScore = apiFullTimeScore || apiGoalScore || (fullTime?.home !== undefined && fullTime?.away !== undefined
     ? `${String(fullTime.home)}-${String(fullTime.away)}`
-    : best?.finalScore || "";
+    : best?.finalScore || "");
+  const providerTeamNews = [
+    ...stringArrayFromProvider(providerData.teamNewsNotes),
+    ...stringArrayFromProvider(providerData.apiFootballLineups),
+    ...stringArrayFromProvider(providerData.apiFootballInjuries),
+  ];
+  const providerCurrentForm = [
+    ...stringArrayFromProvider(providerData.currentFormNotes),
+    ...stringArrayFromProvider(providerData.apiFootballCurrentForm),
+  ];
+  const apiDate = nestedString(apiFixtureMeta, "date");
+  const apiVenue = compact([nestedString(apiFixtureVenue, "name"), nestedString(apiFixtureVenue, "city")]).join(", ");
+  const apiStatus = nestedString(apiFixtureStatus, "long") || nestedString(apiFixtureStatus, "short");
+  const apiFixtureName = nestedString(apiHomeTeam, "name") && nestedString(apiAwayTeam, "name")
+    ? `${nestedString(apiHomeTeam, "name")} vs ${nestedString(apiAwayTeam, "name")}`
+    : "";
 
   return {
-    currentForm: [...extractedNotes(extractedFacts, "recentForm"), ...discovered.flatMap((source) => noteIncludesAny(source.text ?? "", ["form", "recent"]) ? [source.text?.slice(0, 220) ?? ""] : [])].filter(Boolean),
-    extraTime: extractedFacts.some((fact) => fact.extraTime) || /extra time/i.test(sourceText),
+    currentForm: [...extractedNotes(extractedFacts, "recentForm"), ...providerCurrentForm, ...discovered.flatMap((source) => noteIncludesAny(source.text ?? "", ["form", "recent"]) ? [source.text?.slice(0, 220) ?? ""] : [])].filter(Boolean).slice(0, 10),
+    extraTime: Boolean(apiExtraTime?.home || apiExtraTime?.away) || extractedFacts.some((fact) => fact.extraTime) || /extra time/i.test(sourceText),
     finalScore,
     goalscorers: extractedNotes(extractedFacts, "goalscorers"),
-    injuries: extractedNotes(extractedFacts, "injuries"),
-    kickoffTime: utcDate ? new Date(utcDate).toISOString() : best?.kickoffTime || matchRecord.userInput.kickoffTime,
+    injuries: [...extractedNotes(extractedFacts, "injuries"), ...stringArrayFromProvider(providerData.apiFootballInjuries)].slice(0, 10),
+    kickoffTime: apiDate ? new Date(apiDate).toISOString() : utcDate ? new Date(utcDate).toISOString() : best?.kickoffTime || matchRecord.userInput.kickoffTime,
     matchEvents: extractedNotes(extractedFacts, "keyEvents"),
-    matchStatus: status || best?.matchStatus || "unverified",
-    officialSquads: [...extractedNotes(extractedFacts, "confirmedLineups"), ...extractedNotes(extractedFacts, "predictedLineups")],
-    penalties: extractedFacts.some((fact) => fact.penalties) || /penalt/i.test(sourceText),
+    matchStatus: apiStatus || status || best?.matchStatus || "unverified",
+    officialSquads: [...stringArrayFromProvider(providerData.apiFootballLineups), ...extractedNotes(extractedFacts, "confirmedLineups"), ...extractedNotes(extractedFacts, "predictedLineups")].slice(0, 10),
+    penalties: Boolean(apiPenalty?.home || apiPenalty?.away) || extractedFacts.some((fact) => fact.penalties) || /penalt/i.test(sourceText),
     suspensions: extractedNotes(extractedFacts, "suspensions"),
-    teamNews: extractedNotes(extractedFacts, "teamNews"),
-    venue: best?.venue || matchRecord.userInput.venue,
-    providerFixture: homeTeam && awayTeam ? `${homeTeam} vs ${awayTeam}` : best?.fixture || "",
+    teamNews: [...extractedNotes(extractedFacts, "teamNews"), ...providerTeamNews].slice(0, 10),
+    venue: apiVenue || best?.venue || matchRecord.userInput.venue,
+    providerFixture: apiFixtureName || (homeTeam && awayTeam ? `${homeTeam} vs ${awayTeam}` : best?.fixture || ""),
   };
 }
 
